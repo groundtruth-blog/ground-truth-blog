@@ -20,7 +20,6 @@ header_pages:
 minima:
   date_format: "%Y-%m-%d"
 
-# Shown under every article. Talent first: the publication exists to show work worth joining.
+# Shown under every article.
 cta:
-  careers: "https://www.teramind.co/careers/"
   demo: "https://www.teramind.co/demo-request/"
