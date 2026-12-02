@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title id="t">The Spec Kit spec-driven development pipeline</title>
+  <desc id="d">Nine steps: constitution (once per project), specify, clarify, plan, checklist, tasks, analyze, implement, converge. Clarify, checklist, analyze and converge are quality gates. Converge appends new tasks and loops back to implement while it finds gaps, and exits to review when it reports Converged.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#a8b3c4"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ade80"/>
+    </marker>
+    <style>
+      .box{fill:#1e293b;stroke:#475569;stroke-width:1.5}
+      .gate{fill:#12331f;stroke:#4ade80;stroke-width:1.5}
+      .n{fill:#f87171;font-weight:700;font-size:15px}
+      .ng{fill:#4ade80;font-weight:700;font-size:15px}
+      .h{fill:#f8fafc;font-weight:700;font-size:16px}
+      .s{fill:#a8b3c4;font-size:12.5px}
+      .ln{stroke:#a8b3c4;stroke-width:2;fill:none}
+      .lg{stroke:#4ade80;stroke-width:2;fill:none}
+      .gt{fill:#4ade80;font-size:13px;font-weight:700}
+      .it{fill:#a8b3c4;font-size:13px;font-style:italic}
+    </style>
+  </defs>
+
+  <rect width="960" height="520" fill="#0f172a"/>
+
+  <!-- legend -->
+  <rect class="gate" x="30" y="22" width="18" height="18" rx="4"/>
+  <text class="s" x="56" y="36">quality gate: produces questions and findings, not code</text>
+
+  <!-- row 1, left to right -->
+  <rect class="box" x="30" y="70" width="164" height="100" rx="10"/>
+  <text x="46" y="104"><tspan class="n">1</tspan><tspan class="h" dx="8">constitution</tspan></text>
+  <text class="s" x="46" y="130">rules the agent may</text>
+  <text class="s" x="46" y="148">not break · once</text>
+
+  <rect class="box" x="216" y="70" width="164" height="100" rx="10"/>
+  <text x="232" y="104"><tspan class="n">2</tspan><tspan class="h" dx="8">specify</tspan></text>
+  <text class="s" x="232" y="130">what and why,</text>
+  <text class="s" x="232" y="148">no tech stack</text>
+
+  <rect class="gate" x="402" y="70" width="164" height="100" rx="10"/>
+  <text x="418" y="104"><tspan class="ng">3</tspan><tspan class="h" dx="8">clarify</tspan></text>
+  <text class="s" x="418" y="130">up to 5 questions,</text>
+  <text class="s" x="418" y="148">answers go into the spec</text>
+
+  <rect class="box" x="588" y="70" width="164" height="100" rx="10"/>
+  <text x="604" y="104"><tspan class="n">4</tspan><tspan class="h" dx="8">plan</tspan></text>
+  <text class="s" x="604" y="130">how: stack, design,</text>
+  <text class="s" x="604" y="148">contracts</text>
+
+  <rect class="gate" x="774" y="70" width="164" height="100" rx="10"/>
+  <text x="790" y="104"><tspan class="ng">5</tspan><tspan class="h" dx="8">checklist</tspan></text>
+  <text class="s" x="790" y="130">"unit tests for your</text>
+  <text class="s" x="790" y="148">requirements"</text>
+
+  <path class="ln" d="M194,120 L212,120" marker-end="url(#a)"/>
+  <path class="ln" d="M380,120 L398,120" marker-end="url(#a)"/>
+  <path class="ln" d="M566,120 L584,120" marker-end="url(#a)"/>
+  <path class="ln" d="M752,120 L770,120" marker-end="url(#a)"/>
+
+  <!-- 5 -> 6 -->
+  <path class="ln" d="M850,170 L850,296" marker-end="url(#a)"/>
+
+  <!-- row 2, right to left -->
+  <rect class="box" x="750" y="300" width="188" height="100" rx="10"/>
+  <text x="766" y="334"><tspan class="n">6</tspan><tspan class="h" dx="8">tasks</tspan></text>
+  <text class="s" x="766" y="360">dependency-ordered</text>
+  <text class="s" x="766" y="378">tasks.md</text>
+
+  <rect class="gate" x="510" y="300" width="200" height="100" rx="10"/>
+  <text x="526" y="334"><tspan class="ng">7</tspan><tspan class="h" dx="8">analyze</tspan></text>
+  <text class="s" x="526" y="360">read-only check of spec,</text>
+  <text class="s" x="526" y="378">plan and tasks</text>
+
+  <rect class="box" x="270" y="300" width="200" height="100" rx="10"/>
+  <text x="286" y="334"><tspan class="n">8</tspan><tspan class="h" dx="8">implement</tspan></text>
+  <text class="s" x="286" y="360">the agent writes</text>
+  <text class="s" x="286" y="378">the code</text>
+
+  <rect class="gate" x="30" y="300" width="200" height="100" rx="10"/>
+  <text x="46" y="334"><tspan class="ng">9</tspan><tspan class="h" dx="8">converge</tspan></text>
+  <text class="s" x="46" y="360">code checked against</text>
+  <text class="s" x="46" y="378">spec, plan and tasks</text>
+
+  <path class="ln" d="M750,350 L714,350" marker-end="url(#a)"/>
+  <path class="ln" d="M510,350 L474,350" marker-end="url(#a)"/>
+  <path class="ln" d="M270,350 L234,350" marker-end="url(#a)"/>
+
+  <!-- loop 9 -> 8 -->
+  <path class="ln" d="M130,400 L130,446 L370,446 L370,404" marker-end="url(#a)"/>
+  <text class="it" x="146" y="468">gaps found: new tasks appended, implement again</text>
+
+  <!-- exit -->
+  <path class="lg" d="M80,300 L80,236" marker-end="url(#ag)"/>
+  <text class="gt" x="94" y="252">Converged: review, open the PR</text>
+
+  <text x="30" y="506" fill="#7c8aa0" font-size="12">Ground Truth · by Teramind Engineering · source: github/spec-kit v1.4.4 docs and command templates</text>
+</svg>

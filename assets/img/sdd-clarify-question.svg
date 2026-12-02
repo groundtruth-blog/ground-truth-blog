@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title id="t">The question format the Spec Kit clarify template prescribes</title>
+  <desc id="d">One clarification question in the prescribed format: a Question line that is a full question, a Why it matters sentence, a Recommended option with a reason, a table of options A, B, C and Short, and a line saying the reader can reply with a letter, accept the recommendation, or give a short answer. The example asks how long a deleted project should stay recoverable. The format is from the template; the example content is illustrative.</desc>
+  <defs>
+    <style>
+      .panel{fill:#1e293b;stroke:#475569;stroke-width:1.5}
+      .b{fill:#f8fafc;font-weight:700;font-size:15px}
+      .p{fill:#f8fafc;font-size:15px}
+      .s{fill:#a8b3c4;font-size:13px}
+      .i{fill:#a8b3c4;font-size:13px;font-style:italic}
+      .cell{fill:#0f172a;stroke:#475569;stroke-width:1}
+      .head{fill:#273449;stroke:#475569;stroke-width:1}
+      .rec{fill:#12331f;stroke:#4ade80;stroke-width:1}
+      .pill{fill:#12331f;stroke:#4ade80;stroke-width:1.5}
+      .pt{fill:#4ade80;font-size:13px;font-weight:700}
+    </style>
+  </defs>
+
+  <rect width="960" height="440" fill="#0f172a"/>
+  <rect class="panel" x="30" y="24" width="900" height="372" rx="12"/>
+
+  <rect class="pill" x="776" y="40" width="136" height="28" rx="14"/>
+  <text class="pt" x="844" y="59" text-anchor="middle">question 1 of ≤ 5</text>
+
+  <text x="52" y="62"><tspan class="b">Question:</tspan><tspan class="p" dx="6">How long should a deleted project stay recoverable?</tspan></text>
+  <text class="s" x="52" y="90">Why it matters: it decides whether delete needs a retention job and an undo path.</text>
+  <text x="52" y="124"><tspan class="b">Recommended:</tspan><tspan class="p" dx="6">Option B - a fixed window keeps storage bounded and gives users an undo.</tspan></text>
+
+  <!-- table -->
+  <rect class="head" x="52" y="144" width="110" height="34"/>
+  <rect class="head" x="162" y="144" width="746" height="34"/>
+  <text class="b" x="66" y="166">Option</text>
+  <text class="b" x="176" y="166">Description</text>
+
+  <rect class="cell" x="52" y="178" width="110" height="34"/>
+  <rect class="cell" x="162" y="178" width="746" height="34"/>
+  <text class="p" x="66" y="200">A</text>
+  <text class="p" x="176" y="200">Not recoverable. Delete is final.</text>
+
+  <rect class="rec" x="52" y="212" width="110" height="34"/>
+  <rect class="rec" x="162" y="212" width="746" height="34"/>
+  <text class="p" x="66" y="234">B</text>
+  <text class="p" x="176" y="234">Recoverable for 30 days, then purged.</text>
+
+  <rect class="cell" x="52" y="246" width="110" height="34"/>
+  <rect class="cell" x="162" y="246" width="746" height="34"/>
+  <text class="p" x="66" y="268">C</text>
+  <text class="p" x="176" y="268">Recoverable until an administrator purges it.</text>
+
+  <rect class="cell" x="52" y="280" width="110" height="34"/>
+  <rect class="cell" x="162" y="280" width="746" height="34"/>
+  <text class="p" x="66" y="302">Short</text>
+  <text class="p" x="176" y="302">Provide a different short answer (&lt;=5 words)</text>
+
+  <text class="i" x="52" y="346">You can reply with the option letter (e.g., "A"), accept the recommendation by saying "yes" or "recommended",</text>
+  <text class="i" x="52" y="366">or provide your own short answer.</text>
+
+  <text x="30" y="424" fill="#7c8aa0" font-size="12">Ground Truth · by Teramind Engineering · format: github/spec-kit templates/commands/clarify.md, v1.4.4 · example content is illustrative</text>
+</svg>

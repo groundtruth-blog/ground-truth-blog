@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title id="t">How big one spec is, and the roadmap layer above it</title>
+  <desc id="d">Top: a roadmap is split into stages and each stage into specs; each spec runs one specify-to-converge loop. The roadmap is a homemade layer that no gate checks. Bottom: a scale from story to epic. A story is too small because it is one step of a behaviour. An epic is too large because the agent loses context. A spec sits between them: a complete behaviour that fits one loop, accepted as one working slice and rolled back in one move.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#a8b3c4"/>
+    </marker>
+    <style>
+      .box{fill:#1e293b;stroke:#475569;stroke-width:1.5}
+      .warn{fill:#3a1a1d;stroke:#f87171;stroke-width:1.5;stroke-dasharray:6 4}
+      .gate{fill:#12331f;stroke:#4ade80;stroke-width:1.5}
+      .h{fill:#f8fafc;font-weight:700;font-size:16px}
+      .s{fill:#a8b3c4;font-size:13px}
+      .bad{fill:#f87171;font-size:13px}
+      .good{fill:#4ade80;font-size:13px;font-weight:700}
+      .ln{stroke:#a8b3c4;stroke-width:2;fill:none}
+      .axis{stroke:#475569;stroke-width:6;stroke-linecap:round}
+      .seg{stroke:#4ade80;stroke-width:6;stroke-linecap:round}
+    </style>
+  </defs>
+
+  <rect width="960" height="430" fill="#0f172a"/>
+
+  <!-- hierarchy -->
+  <rect class="warn" x="30" y="40" width="240" height="96" rx="10"/>
+  <text class="h" x="48" y="72">Roadmap</text>
+  <text class="bad" x="48" y="96">homemade layer:</text>
+  <text class="bad" x="48" y="114">no gate checks it, a person does</text>
+
+  <path class="ln" d="M270,88 L306,88" marker-end="url(#a)"/>
+
+  <rect class="box" x="310" y="40" width="240" height="96" rx="10"/>
+  <text class="h" x="328" y="72">Stage</text>
+  <text class="s" x="328" y="96">a meaningful piece of product,</text>
+  <text class="s" x="328" y="114">split into specs</text>
+
+  <path class="ln" d="M550,88 L586,88" marker-end="url(#a)"/>
+
+  <rect class="gate" x="590" y="40" width="340" height="96" rx="10"/>
+  <text class="h" x="608" y="72">Spec</text>
+  <text class="s" x="608" y="96">one loop: specify, clarify, plan, tasks,</text>
+  <text class="s" x="608" y="114">analyze, implement, converge</text>
+
+  <!-- scale -->
+  <text class="h" x="30" y="196">How big is one spec</text>
+  <path class="axis" d="M40,240 L920,240"/>
+  <path class="seg" d="M330,240 L630,240"/>
+
+  <circle cx="150" cy="240" r="9" fill="#0f172a" stroke="#a8b3c4" stroke-width="2"/>
+  <circle cx="480" cy="240" r="11" fill="#4ade80"/>
+  <circle cx="810" cy="240" r="9" fill="#0f172a" stroke="#a8b3c4" stroke-width="2"/>
+
+  <text class="h" x="150" y="282" text-anchor="middle">Story</text>
+  <text class="s" x="150" y="304" text-anchor="middle">too small:</text>
+  <text class="s" x="150" y="322" text-anchor="middle">one step of a behaviour</text>
+
+  <text class="h" x="480" y="282" text-anchor="middle">Spec</text>
+  <text class="good" x="480" y="304" text-anchor="middle">a complete behaviour that fits one loop</text>
+  <text class="good" x="480" y="322" text-anchor="middle">accept as one working slice,</text>
+  <text class="good" x="480" y="340" text-anchor="middle">roll back in one move</text>
+
+  <text class="h" x="810" y="282" text-anchor="middle">Epic</text>
+  <text class="s" x="810" y="304" text-anchor="middle">too large:</text>
+  <text class="s" x="810" y="322" text-anchor="middle">the agent loses context</text>
+
+  <text x="30" y="414" fill="#7c8aa0" font-size="12">Ground Truth · by Teramind Engineering · Spec Kit has no layer above the spec</text>
+</svg>
