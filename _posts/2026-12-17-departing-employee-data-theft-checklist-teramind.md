@@ -74,8 +74,9 @@ To stop a departing employee from taking data, start on the day notice is given.
 
 This page is the checklist for that, day by day and owner by owner. The checklist itself works with any tool. It adds two things a checklist usually leaves out: the exact audit log event names and retention periods for the systems where the evidence lives, and the exact Teramind settings for each step.
 
-**Checked against:** Teramind NextGen web console, version 26.49.1 (build 08a45ad0), on a Teramind demo instance, 2026-12-17. Monitoring profile and behavior rule settings were read from the console screen by screen. The rules were not triggered end to end from an agent for this page; agent behaviour and operating system coverage come from Teramind's knowledge base, linked at each step. Retention figures for other systems were read from each vendor's documentation on 2026-12-03. **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Maintained by** the Teramind team.
+**Checked against:** Teramind NextGen web console, version 26.49.1 (build 08a45ad0), on a Teramind demo instance, 2026-12-17. Monitoring profile and behavior rule settings were read from the console screen by screen. The rules were not triggered end to end from an agent for this page; agent behaviour and operating system coverage come from Teramind's knowledge base, linked at each step. Retention figures for other systems were read from each vendor's documentation on 2026-12-03. **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Maintained by** the Teramind team. **Disclosure:** Teramind sells one of the tools described here; Microsoft Purview and GitHub's own controls are covered on the same terms, with their limits.
 
+- [Quick answers](#quick-answers)
 - [Every exit route at a glance](#every-exit-route-at-a-glance)
 - [Windows, macOS and Linux coverage](#windows-macos-and-linux-coverage)
 - [How to read the checklist](#how-to-read-the-checklist)
@@ -91,6 +92,18 @@ This page is the checklist for that, day by day and owner by owner. The checklis
 - [Choosing the control for each route](#choosing-the-control-for-each-route)
 - [Which logs to review, and how long they are kept](#which-logs-to-review-and-how-long-they-are-kept)
 - [The cases behind the items](#the-cases-behind-the-items)
+
+## Quick answers
+
+**What to do, in order.** Before anyone resigns: make sure file, web, email and print activity is logged and kept long enough. Day of notice: HR tells IT and security the same day; security reviews at least 30 days back (90 where logs allow); IT exports short-lived logs (GitHub git events: 7 days; Entra sign-ins: 7 days on Free) and cuts admin and bulk-export rights but keeps what the handover needs. Notice period: watch USB, personal cloud, personal email, printing, AI chats and git weekly. Last day: disable sign-in and revoke sessions and tokens (an issued Entra access token lives about an hour), revoke what SSO does not cover, collect the device unwiped. After: check for sign-ins after the last day, rotate shared secrets, delete accounts only after mail and files are held (Microsoft 365 restore window 30 days, Google Workspace 20). Full list with owners: [the checklist](#before-anyone-resigns).
+
+**Which logs and events.** Microsoft 365: `FileDownloaded`, `FileSyncDownloadedFull`, `AnonymousLinkCreated`, `SharingInvitationCreated`, inbox rules `New-InboxRule`/`Set-InboxRule`, forwarding via `Set-Mailbox` with `ForwardingSmtpAddress` (180 days, 1 year on E5). Google Drive: `download`, `copy`, `print`, `change_user_access`, `change_document_visibility` (6 months). GitHub Enterprise Cloud: `git.clone`, `git.fetch`, `repo.download_zip` (git events 7 days, API or streaming only). Salesforce: Report Export event log files plus Login History. Details: [the logs table](#which-logs-to-review-and-how-long-they-are-kept).
+
+**USB, personal cloud, AI chats on the laptop.** With Teramind: activity rules scoped to a notice-period group ([settings](#teramind-rule-settings-as-text)); on macOS, uploads are tracked only to Google Drive and OneDrive. With Microsoft Purview: Endpoint DLP activities `Copy to USB removable device`, `Upload to a restricted cloud service domain`, `Paste to supported browsers`, with USB device groups and the Generative AI websites group ([Purview](#if-you-run-microsoft-purview-instead)).
+
+**A push to a personal GitHub account.** It never appears in your own audit log. To prevent it you need Enterprise Managed Users plus "Enable enterprise access restrictions" (Enterprise > Settings > Authentication security) and a proxy that injects `sec-GitHub-allowed-enterprise: ENTERPRISE-ID` into `github.com/*`, `api.github.com/*` and `*.githubcopilot.com`; block SSH (port 22 and `ssh.github.com`) and `github.dev` outright. On the laptop, Teramind sees `git push` typed in a console on Windows only. Details: [the GitHub side](#source-code-the-github-side).
+
+**Files out of an RDP session, mail to a personal address.** Teramind: a Files rule with `File operation: Copy` and `RDP File Transfer` (Windows only), and an Emails rule with `Has attachments`, `Mail Direction: outgoing`, `Mail To` personal domains. Purview: `Copy or move using RDP` (not on macOS). On the session host, turning off drive and clipboard redirection stops the copy for every tool. After the person leaves, check forwarding and inbox rules in the mail audit log.
 
 ## Every exit route at a glance
 
@@ -385,7 +398,15 @@ Actions:
   <figcaption>The sample AI upload rule. Note github.com and figma.com in the list.</figcaption>
 </figure>
 
-The sample list includes `github.com`, `figma.com` and `canva.com`, so as shipped it also blocks uploads to those sites. For developers and designers, remove them or add Except values. For text pasted into AI chats rather than files, use a Content Sharing rule on Clipboard with a Webpage Url condition; content rules need Teramind DLP. On Mac, Content Sharing rules on AI Usage cover only Claude Web and Copilot Web, and this upload rule does not work because `Upload URL` is not supported there; see [coverage](#windows-macos-and-linux-coverage).
+The sample list includes `github.com`, `figma.com` and `canva.com`, so as shipped it also blocks uploads to those sites. For a notice-period policy on developers and designers, use the list without them:
+
+```yaml
+    Upload URL: contains chatgpt | contains claude | contains copilot | contains gemini
+                | contains perplexity | contains deepseek | contains grok | contains mistral.ai
+                | contains poe.com | contains you.com | contains meta.ai | contains notebooklm.google.com
+                | contains huggingface.co | contains chatpdf.com
+    # removed from the shipped sample: github.com, figma.com, canva.com (normal work tools)
+``` For text pasted into AI chats rather than files, use a Content Sharing rule on Clipboard with a Webpage Url condition; content rules need Teramind DLP. On Mac, Content Sharing rules on AI Usage cover only Claude Web and Copilot Web, and this upload rule does not work because `Upload URL` is not supported there; see [coverage](#windows-macos-and-linux-coverage).
 
 ### Rule 6. git commands typed in a console
 
@@ -459,6 +480,8 @@ Audit log: business.proxy_security_header_unsatisfied   # no actor field; actor_
 ```
 
 What this does not cover follows from how it works: the header is added only to traffic that passes through your proxy, so a laptop off the corporate network or VPN and a personal device are not restricted, and the feature exists only for Enterprise Managed Users.
+
+Managed user accounts themselves "can contribute only to private and internal repositories within their enterprise and their own private repositories" ([abilities and restrictions of managed user accounts](https://docs.github.com/en/enterprise-cloud@latest/admin/identity-and-access-management/understanding-iam-for-enterprises/abilities-and-restrictions-of-managed-user-accounts)), so the risk left is a second, personal account used from the same machine, which is what the proxy header stops. On a laptop that leaves the network, the only controls are the endpoint rule above (Windows) and a requirement that the device routes traffic through the proxy at all times.
 
 Two facts to state plainly, because people assume otherwise:
 
