@@ -78,7 +78,6 @@ This page is the checklist for that, day by day and owner by owner. The checklis
 
 - [Quick answers](#quick-answers)
 - [Every exit route at a glance](#every-exit-route-at-a-glance)
-- [Windows, macOS and Linux coverage](#windows-macos-and-linux-coverage)
 - [How to read the checklist](#how-to-read-the-checklist)
 - [Before anyone resigns](#before-anyone-resigns)
 - [The day notice is given](#the-day-notice-is-given)
@@ -86,11 +85,11 @@ This page is the checklist for that, day by day and owner by owner. The checklis
 - [The last working day](#the-last-working-day)
 - [The 30 days after](#the-30-days-after)
 - [When the organisation ends the employment](#when-the-organisation-ends-the-employment)
-- [Teramind rule settings, as text](#teramind-rule-settings-as-text)
-- [Source code: the GitHub side](#source-code-the-github-side)
-- [If you run Microsoft Purview instead](#if-you-run-microsoft-purview-instead)
-- [Choosing the control for each route](#choosing-the-control-for-each-route)
 - [Which logs to review, and how long they are kept](#which-logs-to-review-and-how-long-they-are-kept)
+- [Choosing the control for each route](#choosing-the-control-for-each-route)
+- [If you run Microsoft Purview instead](#if-you-run-microsoft-purview-instead)
+- [Source code: the GitHub side](#source-code-the-github-side)
+- [Teramind rule settings, as text](#teramind-rule-settings-as-text)
 - [The cases behind the items](#the-cases-behind-the-items)
 
 ## Quick answers
@@ -99,7 +98,7 @@ This page is the checklist for that, day by day and owner by owner. The checklis
 
 **Which logs and events.** Microsoft 365: `FileDownloaded`, `FileSyncDownloadedFull`, `AnonymousLinkCreated`, `SharingInvitationCreated`, inbox rules `New-InboxRule`/`Set-InboxRule`, forwarding via `Set-Mailbox` with `ForwardingSmtpAddress` (180 days, 1 year on E5). Google Drive: `download`, `copy`, `print`, `change_user_access`, `change_document_visibility` (6 months). GitHub Enterprise Cloud: `git.clone`, `git.fetch`, `repo.download_zip` (git events 7 days, API or streaming only). Salesforce: Report Export event log files plus Login History. Details: [the logs table](#which-logs-to-review-and-how-long-they-are-kept).
 
-**USB, personal cloud, AI chats on the laptop.** With Teramind: activity rules scoped to a notice-period group ([settings](#teramind-rule-settings-as-text)); on macOS, uploads are tracked only to Google Drive and OneDrive. With Microsoft Purview: Endpoint DLP activities `Copy to USB removable device`, `Upload to a restricted cloud service domain`, `Paste to supported browsers`, with USB device groups and the Generative AI websites group ([Purview](#if-you-run-microsoft-purview-instead)).
+**USB, personal cloud, AI chats on the laptop: which tool.** If you already license Microsoft Purview Endpoint DLP (Microsoft 365 E5 or E5 Compliance), start there: in Purview > Data loss prevention > Data loss prevention settings > Endpoint settings, set Service domains (block personal cloud), the built-in Generative AI websites group (Block or Block with override) and a Removable USB device group for approved drives, then a DLP policy that blocks `Copy to USB removable device`, `Upload to a restricted cloud service domain` and `Paste to supported browsers`; run it in audit mode first. Purview decides on file content, so files that match no sensitive type pass. To watch a few people under notice closely, whatever the content, and keep screen recordings as evidence, use an activity monitor scoped to them; the Teramind version is [here](#teramind-rule-settings-as-text) (on macOS it tracks uploads only to Google Drive and OneDrive). Comparison: [choosing the control](#choosing-the-control-for-each-route).
 
 **A push to a personal GitHub account.** It never appears in your own audit log. To prevent it you need Enterprise Managed Users plus "Enable enterprise access restrictions" (Enterprise > Settings > Authentication security) and a proxy that injects `sec-GitHub-allowed-enterprise: ENTERPRISE-ID` into `github.com/*`, `api.github.com/*` and `*.githubcopilot.com`; block SSH (port 22 and `ssh.github.com`) and `github.dev` outright. On the laptop, log process command lines and alert on `git push` and `git remote add` to remotes outside your organisation: Sysmon event 1 or Windows event 4688 with command-line auditing, auditd on Linux, your EDR on macOS. Teramind's sample git rule matches `git add`, `git commit -m` and `git pull`, not `git push`; add it yourself (Windows only). Details: [the GitHub side](#source-code-the-github-side).
 
@@ -124,30 +123,6 @@ The middle column applies to computers with the Teramind agent, for the period w
 | Sign-ins | Login sessions on the monitored computer | Identity provider logs: every sign-in from every device |
 | Anything on a personal phone or a computer without the agent | Nothing | The logs of the service that was used |
 
-## Windows, macOS and Linux coverage
-
-What each rule on this page can do per operating system, from Teramind's [features by operating system](https://knowledge.teramind.co/en/articles/15262363-what-features-are-supported-in-windows-mac-and-linux) page (updated 2026-12-10). "Yes" means every criterion the rule uses is listed as supported for that agent.
-
-| Rule or setting | Windows | macOS | Linux |
-|---|---|---|---|
-| [Rule 1](#rule-1-files-written-to-removable-media): File operation Write, Drive external | Yes | Yes | Yes (Drive: All or External only) |
-| [Rule 2](#rule-2-uploads-to-personal-cloud-storage): browser upload matched by `Upload URL` | Yes | No. Only uploads to Google Drive and OneDrive through the browser are tracked, and `Upload URL` is not a supported criterion | The criterion is listed for rules, but the Files monitoring setting for upload and download is not supported |
-| `Cloud provider` criterion (sync clients) | Yes | No | No in Activity rules, yes in Content Sharing rules |
-| [Rule 3](#rule-3-outgoing-email-with-attachments): email criteria | Yes | Gmail, Outlook Web and New Outlook desktop only (not Classic Outlook). `Attachment Extension` not supported | Gmail and Outlook Web only |
-| [Rule 4](#rule-4-large-print-jobs): Number of pages | Yes | Yes, but print servers (network printers) are not monitored | Yes |
-| [Rule 5](#rule-5-file-uploads-to-ai-chats): AI upload by `Upload URL` | Yes | No, same limit as rule 2 | See rule 2 |
-| AI Usage monitoring (prompts and replies) | ChatGPT Web and App, Gemini Web, Google AI Mode, Claude Web and Desktop, Copilot Web | ChatGPT Web, Gemini Web, Google AI Mode, Claude Web, Copilot Web; attachments for ChatGPT, Claude and Copilot Web | ChatGPT Web, Gemini Web, Google AI Mode, Claude Web, Copilot Web |
-| [Rule 6](#rule-6-git-commands-typed-in-a-console): `Launched from CLI` and `Command line arguments` | Yes | No: neither criterion is supported, and Console Commands are not monitored | No: `Command line arguments` is not supported. Interactive SSH sessions are recorded with keystrokes instead |
-| [Rule 7](#rule-7-files-copied-out-of-a-remote-desktop-session): `RDP File Transfer` | Yes | No | No |
-| Clipboard monitoring and Clipboard content rules | Yes | No | Yes |
-| Monitoring profile > Advanced > Restrictions (disable USB, Wi-Fi, Bluetooth) | Yes | No | No |
-| Monitoring profile > Advanced > RDP Options (disable printer, local drive, clipboard sharing) | Yes | No | No |
-| Actions Block, Warn, Notify, Lock out user | Yes | Yes | Yes |
-| Action Record video | Yes | Yes | No |
-| Actions Redirect and Command | Yes | No | Yes |
-
-For a Mac fleet this means: removable media, printing and email in browser or New Outlook are covered by rules; uploads to anything except Google Drive and OneDrive, git, RDP and the clipboard are not. Plan those routes on the service side (the logs table) or with your MDM.
-
 ## How to read the checklist
 
 **N** is the day the employee gives notice, or the day the organisation decides to end the employment. **T** is the last working day. Every item names one owner and can be copied into a ticket on its own. Items with a case number point to a public case in [the cases behind the items](#the-cases-behind-the-items), each with its primary source.
@@ -169,7 +144,7 @@ These are standing preparations. Without them the steps after notice have nothin
   - **In Teramind.** Open Configurations > Monitoring Profiles (Legacy: Monitoring Settings) and the profile assigned to these employees. Each row is a category with an on/off switch, a Tracking time (Always, or custom days and hours) and its settings. For an offboarding review these must be on before anyone resigns: `Files`, `Websites`, `Emails` (the Outgoing setting is separate), `Printing`, `Instant Messaging` (with the applications to monitor), `AI Usage`, `Applications`, `Keystrokes`, `Screen Recording`. `Offline Recording` covers time without a connection; it is off in the profile shown below. Teramind cannot show activity from before a category was switched on, so this step decides what N2 will find. [Monitoring settings](https://kb.teramind.co/en/articles/8816181-monitoring-settings)
 
 <figure>
-  <img src="{{ '/assets/img/offboarding-monitoring-profile.png' | relative_url }}" alt="Teramind NextGen console, Configurations, Monitoring Profiles, High Risk Employees. A table with columns What to monitor, Tracking time, Settings, Actions. Categories switched on with tracking time Always: AI Usage, Screen Recording, Applications, Websites, Social Media, Instant Messaging (Hangouts, WhatsAppWeb, Slack, SlackWeb, LinkedIn, Microsoft Teams Web, Microsoft Teams, WebEx Web, Zoom Web), Online Meetings (Zoom, RingCentral, AirCall, 8x8, Microsoft Teams, WebEx, BlueJeans), Emails (Outgoing Off), Files, Keystrokes (Monitor keystrokes for password fields in desktop apps Off), OS State, Geolocation, Printing, Network, Registry, Camera Usage, Audio, OCR. Offline Recording is off.">
+  <img src="{{ '/assets/img/offboarding-monitoring-profile.png' | relative_url }}" alt="Teramind NextGen console, Configurations, Monitoring Profiles, High Risk Employees.">
   <figcaption>A monitoring profile in the NextGen console. The demo instance ships one named High Risk Employees; the categories and their order are the same in every profile.</figcaption>
 </figure>
 
@@ -224,9 +199,141 @@ These are standing preparations. Without them the steps after notice have nothin
 
 The list is the same and the order changes. T1 and T2 happen at the moment the person is told, in the same hour and before they return to a keyboard. N2 and N3 happen before the conversation. The handover in W2 is done by the manager from the accounts and files, without the person. In case 11 a contractor planted a destructive script on the day he was dismissed.
 
+## Which logs to review, and how long they are kept
+
+Review the period from at least 30 days before the notice to the last day, and from 90 days before it where the logs allow. The retention column shows why step N3 exists. Retention figures were read from each vendor's documentation on 2026-12-03.
+
+| System | What to look for | Where it is recorded | Kept by default | Source |
+|---|---|---|---|---|
+| Microsoft 365: SharePoint and OneDrive | Files downloaded or synced to a computer, links created for people outside the organisation | Purview audit log, operations `FileDownloaded`, `FileSyncDownloadedFull`, `AnonymousLinkCreated`, `SharingInvitationCreated` | 180 days. One year for users with E5-class licences | [Audit log activities](https://learn.microsoft.com/en-us/purview/audit-log-activities), [retention](https://learn.microsoft.com/en-us/purview/audit-log-retention-policies) |
+| Microsoft 365: Exchange | Inbox rules and mailbox forwarding to an outside address; a mailbox synced in bulk | Purview audit log, operations `New-InboxRule`, `Set-InboxRule`, `UpdateInboxRules`; for forwarding, filter on `Set-Mailbox` and look for the `ForwardingSmtpAddress` parameter. Mail read or synced: `MailItemsAccessed` | 180 days. One year for users with E5-class licences | [Audit log activities](https://learn.microsoft.com/en-us/purview/audit-log-activities), [forwarding](https://learn.microsoft.com/en-us/purview/audit-troubleshooting-scenarios) |
+| Microsoft Entra ID | Sign-ins from new devices or places, any sign-in after the last day, apps the person granted access to their mail or files | Sign-in logs; audit log activity `Consent to application` | 7 days on the Free plan, 30 days on P1 and P2 | [Data retention](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention) |
+| Google Workspace: Drive | Files downloaded, copied or printed, and files shared outside the organisation | Drive log events: `download`, `copy`, `print`, `change_user_access`, `change_document_visibility` | 6 months | [Drive events](https://developers.google.com/workspace/admin/reports/v1/appendix/activity/drive), [retention](https://knowledge.workspace.google.com/admin/reports/data-retention-and-lag-times) |
+| Google Workspace: account | Sign-ins, and third-party apps given access to mail or files | User log events and OAuth token log events | 6 months | [Retention](https://knowledge.workspace.google.com/admin/reports/data-retention-and-lag-times) |
+| Okta | Sign-ins and the applications the person opened | System Log | 90 days | [Exporting Okta log data](https://support.okta.com/help/s/article/Exporting-Okta-Log-Data) |
+| GitHub Enterprise Cloud | Repositories cloned, fetched or downloaded as an archive | Audit log events `git.clone`, `git.fetch`, `repo.download_zip` | 180 days, but Git events are kept for 7 days and do not appear in the web interface: use the REST API, an export or audit log streaming | [About the audit log](https://docs.github.com/en/enterprise-cloud@latest/admin/monitoring-activity-in-your-enterprise/reviewing-audit-logs-for-your-enterprise/about-the-audit-log-for-your-enterprise), [events](https://docs.github.com/en/enterprise-cloud@latest/admin/monitoring-activity-in-your-enterprise/reviewing-audit-logs-for-your-enterprise/audit-log-events-for-your-enterprise) |
+| Slack, Enterprise plan only | Files downloaded or viewed, and public links created for files | Audit Logs API actions `file_downloaded`, `file_public_link_created`, `file_shared` | Not checked for this page | [Audit Logs API](https://docs.slack.dev/admins/audit-logs-api/), [actions](https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/) |
+| Salesforce | Reports exported, and sign-ins | Event log files, event type Report Export. It does not capture every export format, so read the Report event type as well. Sign-ins are in Login History | Event log files: one year with Shield or the Event Monitoring add-on per the event log files guide (other Salesforce pages give 30 days, so confirm on your org), one day in Developer Edition and trial orgs. Login History: 6 months | [Report Export](https://developer.salesforce.com/docs/platform/object-reference/references/eventlogfile-supported-event-types/object-eventlogfile-reportexport.html), [event log files](https://developer.salesforce.com/docs/platform/api-rest/guide/using-resources-event-log-files.html), [Login History](https://help.salesforce.com/s/articleView?id=xcloud.users_login_history.htm&type=5) |
+| AWS | Access keys created, permissions changed, objects read from S3 buckets | CloudTrail. Event history shows management events only. Reads of S3 objects are data events and are not logged unless a trail or event data store is set up for them | 90 days of management events per Region | [Event history](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html), [data events](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html) |
+| Windows computers | A new USB or other external device connected, files written to removable storage | Security log, event 6416 (subcategory Audit PNP Activity) and event 4663 (subcategory Audit Removable Storage) | Audit Removable Storage is not enabled by default. How long events last depends on the size of the local log and on whether logs are forwarded | [Event 6416](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-6416), [Audit Removable Storage](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-removable-storage), [defaults](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/audit-policy-recommendations) |
+
+The table covers common systems and is not complete. For anything else that holds the data listed in P1, ask the same three questions: is the download or export logged, is that logging switched on, and for how many days is it kept.
+
+## Choosing the control for each route
+
+Three kinds of control appear on this page, and most organisations need more than one:
+
+| Kind | Decides on | Good at | Blind to |
+|---|---|---|---|
+| Endpoint activity rules scoped to people under notice (Teramind rules above) | The action itself: any file to USB, any upload to a domain, a print job, a command line | A strict, temporary watch on a few people without changing policy for everyone; screen recording as evidence | Macs for uploads by URL, git and RDP; devices without the agent |
+| Content-based endpoint DLP (Purview above) | What the file or text contains: a sensitive information type or a label | Blocking regulated data for everyone, all the time | Files and text that match no classifier, such as most source code; devices not onboarded |
+| Network and service controls (GitHub proxy header, tenant restrictions, audit logs) | Which account or tenant the request goes to | Personal accounts on the same domain as the corporate one | Traffic off the corporate network; personal devices |
+
+For a departing employee the deciding question is what you want to happen during the notice period. To watch one person closely and keep evidence, use activity rules scoped to a notice-period group. To stop regulated data leaving for everyone, use content-based DLP. To stop a personal GitHub or AI account on the corporate network, use the service's tenant controls. The logs below are the record for all three.
+
+## If you run Microsoft Purview instead
+
+Many organisations of this size already own Microsoft Purview through Microsoft 365. The checklist is the same; the endpoint controls map like this. Activity names are from Microsoft's [Learn about Endpoint DLP](https://learn.microsoft.com/en-us/purview/endpoint-dlp-learn-about) page (updated 2026-12-08); every one of them is "auditable and restrictable" (audit, warn or block) for files that match a DLP policy.
+
+| Exit route | Purview Endpoint DLP activity | Windows | macOS |
+|---|---|---|---|
+| USB or external drive | `Copy to USB removable device` | Yes | Yes |
+| Network storage | `Copy to a network share` | Yes | Yes |
+| Personal cloud or AI site in the browser | `Upload to a restricted cloud service domain or access from an unallowed browser` | Yes | Yes |
+| Text pasted into a website or AI chat | `Paste to supported browsers` | Yes | Preview |
+| Clipboard | `Copy to clipboard` | Yes | Yes |
+| Printing | `Print` | Yes | Yes |
+| Bluetooth | `Copy or move using unallowed Bluetooth app` | Yes | Yes |
+| Remote desktop | `Copy or move using RDP` | Yes | Not supported |
+
+Settings that matter for this checklist, from Microsoft's [Configure endpoint DLP settings](https://learn.microsoft.com/en-us/purview/dlp-configure-endpoint-settings) page:
+
+- **Removable USB device groups**: allow approved drives by vendor and product ID while the global action blocks the rest. Up to 20 groups of up to 50 devices each, on Windows 10 and 11 builds with the listed updates.
+- **Sensitive service domain groups**: a preconfigured group, Generative AI websites, takes Audit, Block with override or Block for upload and paste. Your own groups take up to 100 sites each, up to 150 groups.
+- **Browsers**: upload and paste controls work in Microsoft Edge natively, and in Chrome and Firefox only with the Microsoft Purview extension. Add other browsers to the unallowed browsers list.
+
+The difference that matters for this checklist: Purview Endpoint DLP decides on the content of a file (a sensitive information type or a label), while the Teramind rules above fire on the activity itself (any file written to USB, any upload to a domain) for the people in the notice-period policy. Purview's Insider Risk Management has a policy template, [Data theft by departing users](https://learn.microsoft.com/en-us/purview/insider-risk-management-policy-templates), that starts from a resignation date supplied by an HR connector. Neither tool sees git subcommands in a console, and neither sees a download made from a personal device; for those the logs below are the record.
+
+## Source code: the GitHub side
+
+An endpoint rule can see `git push` typed in a console on Windows (rule 6) and nothing more. The control that actually stops a push to a personal account sits on the network and on GitHub, and only for enterprises that use Enterprise Managed Users. From GitHub's page [Restricting access to GitHub.com using a corporate proxy](https://docs.github.com/en/enterprise-cloud@latest/admin/configuring-settings/hardening-security-for-your-enterprise/restricting-access-to-githubcom-using-a-corporate-proxy):
+
+```yaml
+Requires: GitHub Enterprise Cloud with Enterprise Managed Users (usernames end in your enterprise shortcode)
+Enable: Enterprise > Settings > Authentication security > Enterprise access restrictions >
+        "Enable enterprise access restrictions"            # off by default, enterprise owner only
+Proxy: break-and-inspect proxy or firewall that can inject arbitrary headers
+Header: "sec-GitHub-allowed-enterprise: ENTERPRISE-ID"   # ID shown on the same settings page; up to 20 IDs, comma-separated
+Inject into: [github.com/*, api.github.com/*, "*.githubcopilot.com"]
+Block entirely (the header cannot apply): [SSH on port 22 to github.com, ssh.github.com (SSH over HTTPS), github.dev (Codespaces)]
+Effect: web, Git and API requests with any account outside the enterprise get HTTP 403
+Audit log: business.proxy_security_header_unsatisfied   # no actor field; actor_ip if IP display is enabled
+```
+
+What this does not cover follows from how it works: the header is added only to traffic that passes through your proxy, so a laptop off the corporate network or VPN and a personal device are not restricted, and the feature exists only for Enterprise Managed Users.
+
+Managed user accounts themselves "can contribute only to private and internal repositories within their enterprise and their own private repositories" ([abilities and restrictions of managed user accounts](https://docs.github.com/en/enterprise-cloud@latest/admin/identity-and-access-management/understanding-iam-for-enterprises/abilities-and-restrictions-of-managed-user-accounts)), so the risk left is a second, personal account used from the same machine, which is what the proxy header stops. On a laptop that leaves the network, the only controls are the endpoint rule above (Windows) and a requirement that the device routes traffic through the proxy at all times.
+
+### Detecting a push on the laptop, with any tool
+
+The laptop is the only place a push to a personal account can be seen. What to log and alert on, whatever endpoint tool you run (MITRE's [DET0318, Detection Strategy for Exfiltration to Code Repository](https://attack.mitre.org/detectionstrategies/DET0318) describes the same approach per operating system):
+
+```yaml
+Windows:
+  Source: Sysmon Event ID 1 (process creation, CommandLine field)
+          or Security event 4688 with "Include command line in process creation events" enabled
+  Match:  Image ends with \git.exe AND CommandLine contains "push" or "remote add"
+Linux:
+  Source: auditd execve records for the git binary
+  Rule:   -a always,exit -F arch=b64 -S execve -F exe=/usr/bin/git -k git_exec
+macOS:
+  Source: your EDR's process events (Endpoint Security framework); the Teramind macOS agent does not
+          support the command-line criteria
+Alert when:
+  - the command line or the repository's configured remote points to github.com/<anything except your org>
+  - or a new remote is added (git remote add) during the notice period
+GitHub side, same person:
+  - public_key.create            # a new SSH key on the account
+  - git.clone, git.fetch, repo.download_zip spikes after notice
+```
+
+Neither the laptop rule nor the audit log tells you who owns the remote unless the URL is on the command line or in `.git/config`. Treat an alert as the start of the N2 review, not as proof.
+
+Repository settings close the routes that stay inside GitHub: turn off forking of private repositories, repository visibility changes and repository transfers for members ([best practices for preventing data leaks](https://docs.github.com/en/code-security/tutorials/secure-your-organization/best-practices-for-preventing-data-leaks-in-your-organization)), and add an IP allow list so the enterprise is reachable only from your network.
+
+Two facts to state plainly, because people assume otherwise:
+
+- A push to a personal repository never appears in your enterprise's audit log. Your log shows what was read from your repositories: `git.clone`, `git.fetch`, `repo.download_zip`. Git events are kept for 7 days and only through the REST API, an export or audit log streaming, so stream them before you need them.
+- Repository policies (who may fork private repositories, change visibility or transfer a repository) close the routes that stay inside GitHub. They are set under the enterprise's repository management policies and do not touch a push from a laptop to another account.
+
 ## Teramind rule settings, as text
 
 Every rule below was read from the rule editor of the NextGen console (Configurations > Behavior Policies > a rule). The editor is a wizard: General Settings, Employees, one step per activity type you switch on, then Actions. Labels and values are written exactly as the console shows them, so they can be searched for and typed back. Notify recipients and employee scopes are left out: set your own.
+
+### Windows, macOS and Linux coverage
+
+What each rule on this page can do per operating system, from Teramind's [features by operating system](https://knowledge.teramind.co/en/articles/15262363-what-features-are-supported-in-windows-mac-and-linux) page (updated 2026-12-10). "Yes" means every criterion the rule uses is listed as supported for that agent.
+
+| Rule or setting | Windows | macOS | Linux |
+|---|---|---|---|
+| [Rule 1](#rule-1-files-written-to-removable-media): File operation Write, Drive external | Yes | Yes | Yes (Drive: All or External only) |
+| [Rule 2](#rule-2-uploads-to-personal-cloud-storage): browser upload matched by `Upload URL` | Yes | No. Only uploads to Google Drive and OneDrive through the browser are tracked, and `Upload URL` is not a supported criterion | The criterion is listed for rules, but the Files monitoring setting for upload and download is not supported |
+| `Cloud provider` criterion (sync clients) | Yes | No | No in Activity rules, yes in Content Sharing rules |
+| [Rule 3](#rule-3-outgoing-email-with-attachments): email criteria | Yes | Gmail, Outlook Web and New Outlook desktop only (not Classic Outlook). `Attachment Extension` not supported | Gmail and Outlook Web only |
+| [Rule 4](#rule-4-large-print-jobs): Number of pages | Yes | Yes, but print servers (network printers) are not monitored | Yes |
+| [Rule 5](#rule-5-file-uploads-to-ai-chats): AI upload by `Upload URL` | Yes | No, same limit as rule 2 | See rule 2 |
+| AI Usage monitoring (prompts and replies) | ChatGPT Web and App, Gemini Web, Google AI Mode, Claude Web and Desktop, Copilot Web | ChatGPT Web, Gemini Web, Google AI Mode, Claude Web, Copilot Web; attachments for ChatGPT, Claude and Copilot Web | ChatGPT Web, Gemini Web, Google AI Mode, Claude Web, Copilot Web |
+| [Rule 6](#rule-6-git-commands-typed-in-a-console): `Launched from CLI` and `Command line arguments` | Yes | No: neither criterion is supported, and Console Commands are not monitored | No: `Command line arguments` is not supported. Interactive SSH sessions are recorded with keystrokes instead |
+| [Rule 7](#rule-7-files-copied-out-of-a-remote-desktop-session): `RDP File Transfer` | Yes | No | No |
+| Clipboard monitoring and Clipboard content rules | Yes | No | Yes |
+| Monitoring profile > Advanced > Restrictions (disable USB, Wi-Fi, Bluetooth) | Yes | No | No |
+| Monitoring profile > Advanced > RDP Options (disable printer, local drive, clipboard sharing) | Yes | No | No |
+| Actions Block, Warn, Notify, Lock out user | Yes | Yes | Yes |
+| Action Record video | Yes | Yes | No |
+| Actions Redirect and Command | Yes | No | Yes |
+
+For a Mac fleet this means: removable media, printing and email in browser or New Outlook are covered by rules; uploads to anything except Google Drive and OneDrive, git, RDP and the clipboard are not. Plan those routes on the service side (the logs table) or with your MDM.
+
 
 ### How a rule is built
 
@@ -285,12 +392,12 @@ Actions:
 ```
 
 <figure>
-  <img src="{{ '/assets/img/offboarding-rule-removable-media-files.png' | relative_url }}" alt="Teramind NextGen rule editor, rule Save a file to removable media, Files step. Condition 1 has the criteria File operation and Drive. File operation is one of Write. Except is empty. The Rule Summary shows File operation Write, Drive All external drives.">
+  <img src="{{ '/assets/img/offboarding-rule-removable-media-files.png' | relative_url }}" alt="Teramind NextGen rule editor, rule Save a file to removable media, Files step.">
   <figcaption>The Files step: two criteria in one condition, both must match.</figcaption>
 </figure>
 
 <figure>
-  <img src="{{ '/assets/img/offboarding-rule-removable-media-actions.png' | relative_url }}" alt="Teramind NextGen rule editor, Actions step, Basic tab. Notify is on with the recipient Admin. Warn is on with the message You've saved a file to external media and Use HTML Template checked. Lock out user and Block are greyed out with the note Cannot be combined with Warn. Set User's Active Task, Record video and Command are off.">
+  <img src="{{ '/assets/img/offboarding-rule-removable-media-actions.png' | relative_url }}" alt="Teramind NextGen rule editor, Actions step, Basic tab.">
   <figcaption>The Actions step. Warn and Block exclude each other.</figcaption>
 </figure>
 
@@ -337,7 +444,7 @@ Actions:
 ```
 
 <figure>
-  <img src="{{ '/assets/img/offboarding-rule-email-resume.png' | relative_url }}" alt="Teramind NextGen rule editor, rule Outgoing email contains a resume, Emails step. Condition 1 has the criteria Has attachments, Attachment name and Mail Direction. Has attachments is Yes. The Rule Summary shows Has attachments, Attachment name contains resume or contains cv, Mail Direction is outgoing.">
+  <img src="{{ '/assets/img/offboarding-rule-email-resume.png' | relative_url }}" alt="Teramind NextGen rule editor, rule Outgoing email contains a resume, Emails step.">
   <figcaption>The Emails step. The same step, with a recipient criterion instead of the attachment name, covers mail to personal addresses.</figcaption>
 </figure>
 
@@ -394,7 +501,7 @@ Actions:
 ```
 
 <figure>
-  <img src="{{ '/assets/img/offboarding-rule-ai-upload.png' | relative_url }}" alt="Teramind NextGen rule editor, rule Block File Upload to AI Chat, Files step. Condition 1 has File operation is one of Upload and Upload URL. The Rule Summary lists Upload URL contains chatgpt, claude, copilot, grok, gemini, perplexity, deepseek, mistral.ai and about fifty more AI service domains, including github.com and figma.com.">
+  <img src="{{ '/assets/img/offboarding-rule-ai-upload.png' | relative_url }}" alt="Teramind NextGen rule editor, rule Block File Upload to AI Chat, Files step.">
   <figcaption>The sample AI upload rule. Note github.com and figma.com in the list.</figcaption>
 </figure>
 
@@ -427,7 +534,7 @@ Actions:
 ```
 
 <figure>
-  <img src="{{ '/assets/img/offboarding-rule-git-commands.png' | relative_url }}" alt="Teramind NextGen rule editor, rule T1567.001 Exfiltration Over Web Service: Exfiltration to Code Repository, Applications step. Condition 1 has the criteria Application Name, Command line arguments and Launched from CLI. Application Name contains git.exe. The Rule Summary shows Command line arguments contains git add or contains git commit -m or contains git pull, and Launched from CLI.">
+  <img src="{{ '/assets/img/offboarding-rule-git-commands.png' | relative_url }}" alt="Teramind NextGen rule editor, rule T1567.001 Exfiltration Over Web Service: Exfiltration to Code Repository, Applications step.">
   <figcaption>The Applications step matches the process name and its command line.</figcaption>
 </figure>
 
@@ -448,7 +555,7 @@ Actions:
 ```
 
 <figure>
-  <img src="{{ '/assets/img/offboarding-rule-rdp-copy.png' | relative_url }}" alt="Teramind NextGen rule editor, rule Prevent RDP file transfers, Files step. Condition 1 has the criteria File operation and RDP File Transfer. File operation is one of Copy. The Rule Summary shows File operation Copy and RDP File Transfer.">
+  <img src="{{ '/assets/img/offboarding-rule-rdp-copy.png' | relative_url }}" alt="Teramind NextGen rule editor, rule Prevent RDP file transfers, Files step.">
   <figcaption>The RDP rule: one extra criterion on the same Files step.</figcaption>
 </figure>
 
@@ -462,113 +569,6 @@ Windows only. To stop the copy at the session level instead, the monitoring prof
 - Notify sends email to up to 15 addresses. The Starter plan has only Warn, Block, Notify and Redirect, so Record video needs a higher plan. [Rule actions](https://knowledge.teramind.co/en/articles/11975039-defining-rule-actions), [plan comparison](https://kb.teramind.co/en/articles/8790885-what-is-the-difference-between-teramind-starter-teramind-uam-teramind-dlp-and-teramind-enterprise)
 
 Not covered by a rule on this page: bulk downloads from a file store, a CRM or a code host. A download through the browser on a monitored computer appears in the file upload and download data. Which report or repository it was is in that system's own log, below.
-
-## Source code: the GitHub side
-
-An endpoint rule can see `git push` typed in a console on Windows (rule 6) and nothing more. The control that actually stops a push to a personal account sits on the network and on GitHub, and only for enterprises that use Enterprise Managed Users. From GitHub's page [Restricting access to GitHub.com using a corporate proxy](https://docs.github.com/en/enterprise-cloud@latest/admin/configuring-settings/hardening-security-for-your-enterprise/restricting-access-to-githubcom-using-a-corporate-proxy):
-
-```yaml
-Requires: GitHub Enterprise Cloud with Enterprise Managed Users (usernames end in your enterprise shortcode)
-Enable: Enterprise > Settings > Authentication security > Enterprise access restrictions >
-        "Enable enterprise access restrictions"            # off by default, enterprise owner only
-Proxy: break-and-inspect proxy or firewall that can inject arbitrary headers
-Header: "sec-GitHub-allowed-enterprise: ENTERPRISE-ID"   # ID shown on the same settings page; up to 20 IDs, comma-separated
-Inject into: [github.com/*, api.github.com/*, "*.githubcopilot.com"]
-Block entirely (the header cannot apply): [SSH on port 22 to github.com, ssh.github.com (SSH over HTTPS), github.dev (Codespaces)]
-Effect: web, Git and API requests with any account outside the enterprise get HTTP 403
-Audit log: business.proxy_security_header_unsatisfied   # no actor field; actor_ip if IP display is enabled
-```
-
-What this does not cover follows from how it works: the header is added only to traffic that passes through your proxy, so a laptop off the corporate network or VPN and a personal device are not restricted, and the feature exists only for Enterprise Managed Users.
-
-Managed user accounts themselves "can contribute only to private and internal repositories within their enterprise and their own private repositories" ([abilities and restrictions of managed user accounts](https://docs.github.com/en/enterprise-cloud@latest/admin/identity-and-access-management/understanding-iam-for-enterprises/abilities-and-restrictions-of-managed-user-accounts)), so the risk left is a second, personal account used from the same machine, which is what the proxy header stops. On a laptop that leaves the network, the only controls are the endpoint rule above (Windows) and a requirement that the device routes traffic through the proxy at all times.
-
-### Detecting a push on the laptop, with any tool
-
-The laptop is the only place a push to a personal account can be seen. What to log and alert on, whatever endpoint tool you run (MITRE's [DET0318, Detection Strategy for Exfiltration to Code Repository](https://attack.mitre.org/detectionstrategies/DET0318) describes the same approach per operating system):
-
-```yaml
-Windows:
-  Source: Sysmon Event ID 1 (process creation, CommandLine field)
-          or Security event 4688 with "Include command line in process creation events" enabled
-  Match:  Image ends with \git.exe AND CommandLine contains "push" or "remote add"
-Linux:
-  Source: auditd execve records for the git binary
-  Rule:   -a always,exit -F arch=b64 -S execve -F exe=/usr/bin/git -k git_exec
-macOS:
-  Source: your EDR's process events (Endpoint Security framework); the Teramind macOS agent does not
-          support the command-line criteria
-Alert when:
-  - the command line or the repository's configured remote points to github.com/<anything except your org>
-  - or a new remote is added (git remote add) during the notice period
-GitHub side, same person:
-  - public_key.create            # a new SSH key on the account
-  - git.clone, git.fetch, repo.download_zip spikes after notice
-```
-
-Neither the laptop rule nor the audit log tells you who owns the remote unless the URL is on the command line or in `.git/config`. Treat an alert as the start of the N2 review, not as proof.
-
-Repository settings close the routes that stay inside GitHub: turn off forking of private repositories, repository visibility changes and repository transfers for members ([best practices for preventing data leaks](https://docs.github.com/en/code-security/tutorials/secure-your-organization/best-practices-for-preventing-data-leaks-in-your-organization)), and add an IP allow list so the enterprise is reachable only from your network.
-
-Two facts to state plainly, because people assume otherwise:
-
-- A push to a personal repository never appears in your enterprise's audit log. Your log shows what was read from your repositories: `git.clone`, `git.fetch`, `repo.download_zip`. Git events are kept for 7 days and only through the REST API, an export or audit log streaming, so stream them before you need them.
-- Repository policies (who may fork private repositories, change visibility or transfer a repository) close the routes that stay inside GitHub. They are set under the enterprise's repository management policies and do not touch a push from a laptop to another account.
-
-## If you run Microsoft Purview instead
-
-Many organisations of this size already own Microsoft Purview through Microsoft 365. The checklist is the same; the endpoint controls map like this. Activity names are from Microsoft's [Learn about Endpoint DLP](https://learn.microsoft.com/en-us/purview/endpoint-dlp-learn-about) page (updated 2026-12-08); every one of them is "auditable and restrictable" (audit, warn or block) for files that match a DLP policy.
-
-| Exit route | Purview Endpoint DLP activity | Windows | macOS |
-|---|---|---|---|
-| USB or external drive | `Copy to USB removable device` | Yes | Yes |
-| Network storage | `Copy to a network share` | Yes | Yes |
-| Personal cloud or AI site in the browser | `Upload to a restricted cloud service domain or access from an unallowed browser` | Yes | Yes |
-| Text pasted into a website or AI chat | `Paste to supported browsers` | Yes | Preview |
-| Clipboard | `Copy to clipboard` | Yes | Yes |
-| Printing | `Print` | Yes | Yes |
-| Bluetooth | `Copy or move using unallowed Bluetooth app` | Yes | Yes |
-| Remote desktop | `Copy or move using RDP` | Yes | Not supported |
-
-Settings that matter for this checklist, from Microsoft's [Configure endpoint DLP settings](https://learn.microsoft.com/en-us/purview/dlp-configure-endpoint-settings) page:
-
-- **Removable USB device groups**: allow approved drives by vendor and product ID while the global action blocks the rest. Up to 20 groups of up to 50 devices each, on Windows 10 and 11 builds with the listed updates.
-- **Sensitive service domain groups**: a preconfigured group, Generative AI websites, takes Audit, Block with override or Block for upload and paste. Your own groups take up to 100 sites each, up to 150 groups.
-- **Browsers**: upload and paste controls work in Microsoft Edge natively, and in Chrome and Firefox only with the Microsoft Purview extension. Add other browsers to the unallowed browsers list.
-
-The difference that matters for this checklist: Purview Endpoint DLP decides on the content of a file (a sensitive information type or a label), while the Teramind rules above fire on the activity itself (any file written to USB, any upload to a domain) for the people in the notice-period policy. Purview's Insider Risk Management has a policy template, [Data theft by departing users](https://learn.microsoft.com/en-us/purview/insider-risk-management-policy-templates), that starts from a resignation date supplied by an HR connector. Neither tool sees git subcommands in a console, and neither sees a download made from a personal device; for those the logs below are the record.
-
-## Choosing the control for each route
-
-Three kinds of control appear on this page, and most organisations need more than one:
-
-| Kind | Decides on | Good at | Blind to |
-|---|---|---|---|
-| Endpoint activity rules scoped to people under notice (Teramind rules above) | The action itself: any file to USB, any upload to a domain, a print job, a command line | A strict, temporary watch on a few people without changing policy for everyone; screen recording as evidence | Macs for uploads by URL, git and RDP; devices without the agent |
-| Content-based endpoint DLP (Purview above) | What the file or text contains: a sensitive information type or a label | Blocking regulated data for everyone, all the time | Files and text that match no classifier, such as most source code; devices not onboarded |
-| Network and service controls (GitHub proxy header, tenant restrictions, audit logs) | Which account or tenant the request goes to | Personal accounts on the same domain as the corporate one | Traffic off the corporate network; personal devices |
-
-For a departing employee the deciding question is what you want to happen during the notice period. To watch one person closely and keep evidence, use activity rules scoped to a notice-period group. To stop regulated data leaving for everyone, use content-based DLP. To stop a personal GitHub or AI account on the corporate network, use the service's tenant controls. The logs below are the record for all three.
-
-## Which logs to review, and how long they are kept
-
-Review the period from at least 30 days before the notice to the last day, and from 90 days before it where the logs allow. The retention column shows why step N3 exists. Retention figures were read from each vendor's documentation on 2026-12-03.
-
-| System | What to look for | Where it is recorded | Kept by default | Source |
-|---|---|---|---|---|
-| Microsoft 365: SharePoint and OneDrive | Files downloaded or synced to a computer, links created for people outside the organisation | Purview audit log, operations `FileDownloaded`, `FileSyncDownloadedFull`, `AnonymousLinkCreated`, `SharingInvitationCreated` | 180 days. One year for users with E5-class licences | [Audit log activities](https://learn.microsoft.com/en-us/purview/audit-log-activities), [retention](https://learn.microsoft.com/en-us/purview/audit-log-retention-policies) |
-| Microsoft 365: Exchange | Inbox rules and mailbox forwarding to an outside address; a mailbox synced in bulk | Purview audit log, operations `New-InboxRule`, `Set-InboxRule`, `UpdateInboxRules`; for forwarding, filter on `Set-Mailbox` and look for the `ForwardingSmtpAddress` parameter. Mail read or synced: `MailItemsAccessed` | 180 days. One year for users with E5-class licences | [Audit log activities](https://learn.microsoft.com/en-us/purview/audit-log-activities), [forwarding](https://learn.microsoft.com/en-us/purview/audit-troubleshooting-scenarios) |
-| Microsoft Entra ID | Sign-ins from new devices or places, any sign-in after the last day, apps the person granted access to their mail or files | Sign-in logs; audit log activity `Consent to application` | 7 days on the Free plan, 30 days on P1 and P2 | [Data retention](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention) |
-| Google Workspace: Drive | Files downloaded, copied or printed, and files shared outside the organisation | Drive log events: `download`, `copy`, `print`, `change_user_access`, `change_document_visibility` | 6 months | [Drive events](https://developers.google.com/workspace/admin/reports/v1/appendix/activity/drive), [retention](https://knowledge.workspace.google.com/admin/reports/data-retention-and-lag-times) |
-| Google Workspace: account | Sign-ins, and third-party apps given access to mail or files | User log events and OAuth token log events | 6 months | [Retention](https://knowledge.workspace.google.com/admin/reports/data-retention-and-lag-times) |
-| Okta | Sign-ins and the applications the person opened | System Log | 90 days | [Exporting Okta log data](https://support.okta.com/help/s/article/Exporting-Okta-Log-Data) |
-| GitHub Enterprise Cloud | Repositories cloned, fetched or downloaded as an archive | Audit log events `git.clone`, `git.fetch`, `repo.download_zip` | 180 days, but Git events are kept for 7 days and do not appear in the web interface: use the REST API, an export or audit log streaming | [About the audit log](https://docs.github.com/en/enterprise-cloud@latest/admin/monitoring-activity-in-your-enterprise/reviewing-audit-logs-for-your-enterprise/about-the-audit-log-for-your-enterprise), [events](https://docs.github.com/en/enterprise-cloud@latest/admin/monitoring-activity-in-your-enterprise/reviewing-audit-logs-for-your-enterprise/audit-log-events-for-your-enterprise) |
-| Slack, Enterprise plan only | Files downloaded or viewed, and public links created for files | Audit Logs API actions `file_downloaded`, `file_public_link_created`, `file_shared` | Not checked for this page | [Audit Logs API](https://docs.slack.dev/admins/audit-logs-api/), [actions](https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/) |
-| Salesforce | Reports exported, and sign-ins | Event log files, event type Report Export. It does not capture every export format, so read the Report event type as well. Sign-ins are in Login History | Event log files: one year with Shield or the Event Monitoring add-on per the event log files guide (other Salesforce pages give 30 days, so confirm on your org), one day in Developer Edition and trial orgs. Login History: 6 months | [Report Export](https://developer.salesforce.com/docs/platform/object-reference/references/eventlogfile-supported-event-types/object-eventlogfile-reportexport.html), [event log files](https://developer.salesforce.com/docs/platform/api-rest/guide/using-resources-event-log-files.html), [Login History](https://help.salesforce.com/s/articleView?id=xcloud.users_login_history.htm&type=5) |
-| AWS | Access keys created, permissions changed, objects read from S3 buckets | CloudTrail. Event history shows management events only. Reads of S3 objects are data events and are not logged unless a trail or event data store is set up for them | 90 days of management events per Region | [Event history](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html), [data events](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html) |
-| Windows computers | A new USB or other external device connected, files written to removable storage | Security log, event 6416 (subcategory Audit PNP Activity) and event 4663 (subcategory Audit Removable Storage) | Audit Removable Storage is not enabled by default. How long events last depends on the size of the local log and on whether logs are forwarded | [Event 6416](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-6416), [Audit Removable Storage](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-removable-storage), [defaults](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/audit-policy-recommendations) |
-
-The table covers common systems and is not complete. For anything else that holds the data listed in P1, ask the same three questions: is the download or export logged, is that logging switched on, and for how many days is it kept.
 
 ## The cases behind the items
 
@@ -602,3 +602,4 @@ These cases are the ones with an open primary source, which favours prosecuted c
 - Teramind knowledge base. Legacy: [Rules Guide](https://kb.teramind.co/en/articles/8791032-rules-guide), [Monitoring settings](https://kb.teramind.co/en/articles/8816181-monitoring-settings), [BI Reports](https://kb.teramind.co/en/articles/8807080-bi-reports), [Session player](https://kb.teramind.co/en/articles/8807779-session-player), [agent types](https://kb.teramind.co/en/articles/8790994-what-are-the-differences-between-the-revealed-stealth-and-standard-agents), [plan comparison](https://kb.teramind.co/en/articles/8790885-what-is-the-difference-between-teramind-starter-teramind-uam-teramind-dlp-and-teramind-enterprise). NextGen: [migration guide](https://knowledge.teramind.co/en/articles/13914256-teramind-nextgen-migration-guide), [Dashboards](https://knowledge.teramind.co/en/articles/11868894-dashboards), [activity rules](https://knowledge.teramind.co/en/articles/11974884-activity-rules-what-activities-can-you-detect), [content sharing rules](https://knowledge.teramind.co/en/articles/11974984-content-sharing-rules-what-contents-trigger-the-rules), [rule actions](https://knowledge.teramind.co/en/articles/11975039-defining-rule-actions), [triage and cases](https://knowledge.teramind.co/en/articles/950001025-how-to-triage-alerts-and-manage-cases), [features by operating system](https://knowledge.teramind.co/en/articles/15262363-what-features-are-supported-in-windows-mac-and-linux).
 
 Corrections are welcome: open an issue on [the repository](https://github.com/groundtruth-blog/ground-truth-blog/issues) with a link to the source.
+
