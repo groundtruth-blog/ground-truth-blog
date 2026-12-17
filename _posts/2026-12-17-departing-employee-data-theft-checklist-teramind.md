@@ -86,7 +86,9 @@ This page is the checklist for that, day by day and owner by owner. The checklis
 - [The 30 days after](#the-30-days-after)
 - [When the organisation ends the employment](#when-the-organisation-ends-the-employment)
 - [Teramind rule settings, as text](#teramind-rule-settings-as-text)
+- [Source code: the GitHub side](#source-code-the-github-side)
 - [If you run Microsoft Purview instead](#if-you-run-microsoft-purview-instead)
+- [Choosing the control for each route](#choosing-the-control-for-each-route)
 - [Which logs to review, and how long they are kept](#which-logs-to-review-and-how-long-they-are-kept)
 - [The cases behind the items](#the-cases-behind-the-items)
 
@@ -102,7 +104,7 @@ The middle column applies to computers with the Teramind agent, for the period w
 | Mail to a personal address | Rule: Activity, Emails, `Has attachments`, `Attachment name`, `Mail Direction`. [Settings](#rule-3-outgoing-email-with-attachments) | Mail audit log. Inbox rules and forwarding are only there |
 | Printing | Rule: Activity, Printing, `Number of pages` >= N. [Settings](#rule-4-large-print-jobs) | Print server logs, where they exist |
 | Files or text sent to AI chats | Rule: Activity, Files, `Upload URL` list of AI domains, action Block. [Settings](#rule-5-file-uploads-to-ai-chats). Content Sharing rules for pasted text | Not checked for this page |
-| git commands in a console | Rule: Activity, Applications, `Command line arguments`. [Settings](#rule-6-git-commands-typed-in-a-console). Push is not in the sample rule | Code host audit log: `git.clone`, `git.fetch`, `repo.download_zip` |
+| git push to a personal account | Windows only: rule on `Command line arguments`. [Settings](#rule-6-git-commands-typed-in-a-console). To block it: [GitHub enterprise access restrictions](#source-code-the-github-side) | Never in your own audit log. Clones from your repositories: `git.clone`, `git.fetch`, `repo.download_zip` |
 | Files copied out of a remote desktop session | Rule: Activity, Files, `File operation` = `Copy`, `RDP File Transfer`. [Settings](#rule-7-files-copied-out-of-a-remote-desktop-session) | Windows RDS policy, not a log |
 | Download from SharePoint, OneDrive or Google Drive | Web file events, when the download went through the browser on a monitored computer | Purview audit log or Drive log events. They cover every device |
 | Report exported from the CRM | A file downloaded through the browser | The CRM event log names the report and the format |
@@ -440,6 +442,29 @@ Windows only. To stop the copy at the session level instead, the monitoring prof
 
 Not covered by a rule on this page: bulk downloads from a file store, a CRM or a code host. A download through the browser on a monitored computer appears in the file upload and download data. Which report or repository it was is in that system's own log, below.
 
+## Source code: the GitHub side
+
+An endpoint rule can see `git push` typed in a console on Windows (rule 6) and nothing more. The control that actually stops a push to a personal account sits on the network and on GitHub, and only for enterprises that use Enterprise Managed Users. From GitHub's page [Restricting access to GitHub.com using a corporate proxy](https://docs.github.com/en/enterprise-cloud@latest/admin/configuring-settings/hardening-security-for-your-enterprise/restricting-access-to-githubcom-using-a-corporate-proxy):
+
+```yaml
+Requires: GitHub Enterprise Cloud with Enterprise Managed Users (usernames end in your enterprise shortcode)
+Enable: Enterprise > Settings > Authentication security > Enterprise access restrictions >
+        "Enable enterprise access restrictions"            # off by default, enterprise owner only
+Proxy: break-and-inspect proxy or firewall that can inject arbitrary headers
+Header: "sec-GitHub-allowed-enterprise: ENTERPRISE-ID"   # ID shown on the same settings page; up to 20 IDs, comma-separated
+Inject into: [github.com/*, api.github.com/*, "*.githubcopilot.com"]
+Block entirely (the header cannot apply): [SSH on port 22 to github.com, ssh.github.com (SSH over HTTPS), github.dev (Codespaces)]
+Effect: web, Git and API requests with any account outside the enterprise get HTTP 403
+Audit log: business.proxy_security_header_unsatisfied   # no actor field; actor_ip if IP display is enabled
+```
+
+What this does not cover: a laptop off the corporate network or VPN, a personal device, and enterprises that are not on Enterprise Managed Users. The same page lists them as limits.
+
+Two facts to state plainly, because people assume otherwise:
+
+- A push to a personal repository never appears in your enterprise's audit log. Your log shows what was read from your repositories: `git.clone`, `git.fetch`, `repo.download_zip`. Git events are kept for 7 days and only through the REST API, an export or audit log streaming, so stream them before you need them.
+- Repository policies (who may fork private repositories, change visibility or transfer a repository) close the routes that stay inside GitHub. They are set under the enterprise's repository management policies and do not touch a push from a laptop to another account.
+
 ## If you run Microsoft Purview instead
 
 Many organisations of this size already own Microsoft Purview through Microsoft 365. The checklist is the same; the endpoint controls map like this. Activity names are from Microsoft's [Learn about Endpoint DLP](https://learn.microsoft.com/en-us/purview/endpoint-dlp-learn-about) page (updated 2026-12-08); every one of them is "auditable and restrictable" (audit, warn or block) for files that match a DLP policy.
@@ -455,7 +480,25 @@ Many organisations of this size already own Microsoft Purview through Microsoft 
 | Bluetooth | `Copy or move using unallowed Bluetooth app` | Yes | Yes |
 | Remote desktop | `Copy or move using RDP` | Yes | Not supported |
 
+Settings that matter for this checklist, from Microsoft's [Configure endpoint DLP settings](https://learn.microsoft.com/en-us/purview/dlp-configure-endpoint-settings) page:
+
+- **Removable USB device groups**: allow approved drives by vendor and product ID while the global action blocks the rest. Up to 20 groups of up to 50 devices each, on Windows 10 and 11 builds with the listed updates.
+- **Sensitive service domain groups**: a preconfigured group, Generative AI websites, takes Audit, Block with override or Block for upload and paste. Your own groups take up to 100 sites each, up to 150 groups.
+- **Browsers**: upload and paste controls work in Microsoft Edge natively, and in Chrome and Firefox only with the Microsoft Purview extension. Add other browsers to the unallowed browsers list.
+
 The difference that matters for this checklist: Purview Endpoint DLP decides on the content of a file (a sensitive information type or a label), while the Teramind rules above fire on the activity itself (any file written to USB, any upload to a domain) for the people in the notice-period policy. Purview's Insider Risk Management has a policy template, [Data theft by departing users](https://learn.microsoft.com/en-us/purview/insider-risk-management-policy-templates), that starts from a resignation date supplied by an HR connector. Neither tool sees git subcommands in a console, and neither sees a download made from a personal device; for those the logs below are the record.
+
+## Choosing the control for each route
+
+Three kinds of control appear on this page, and most organisations need more than one:
+
+| Kind | Decides on | Good at | Blind to |
+|---|---|---|---|
+| Endpoint activity rules scoped to people under notice (Teramind rules above) | The action itself: any file to USB, any upload to a domain, a print job, a command line | A strict, temporary watch on a few people without changing policy for everyone; screen recording as evidence | Macs for uploads by URL, git and RDP; devices without the agent |
+| Content-based endpoint DLP (Purview above) | What the file or text contains: a sensitive information type or a label | Blocking regulated data for everyone, all the time | Files and text that match no classifier, such as most source code; devices not onboarded |
+| Network and service controls (GitHub proxy header, tenant restrictions, audit logs) | Which account or tenant the request goes to | Personal accounts on the same domain as the corporate one | Traffic off the corporate network; personal devices |
+
+For a departing employee the deciding question is what you want to happen during the notice period. To watch one person closely and keep evidence, use activity rules scoped to a notice-period group. To stop regulated data leaving for everyone, use content-based DLP. To stop a personal GitHub or AI account on the corporate network, use the service's tenant controls. The logs below are the record for all three.
 
 ## Which logs to review, and how long they are kept
 
