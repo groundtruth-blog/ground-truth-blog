@@ -75,6 +75,7 @@ This page is the checklist for that, day by day and owner by owner, plus two thi
 **Checked against:** Teramind NextGen web console, version 26.49.1 (build 08a45ad0), on a Teramind demo instance, 2026-12-17. Monitoring profile and behavior rule settings were read from the console screen by screen. The rules were not triggered end to end from an agent for this page; agent behaviour and operating system coverage come from Teramind's knowledge base, linked at each step. Retention figures for other systems were read from each vendor's documentation on 2026-12-03. **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Maintained by** the Teramind team.
 
 - [Every exit route at a glance](#every-exit-route-at-a-glance)
+- [Windows, macOS and Linux coverage](#windows-macos-and-linux-coverage)
 - [How to read the checklist](#how-to-read-the-checklist)
 - [Before anyone resigns](#before-anyone-resigns)
 - [The day notice is given](#the-day-notice-is-given)
@@ -104,6 +105,30 @@ The middle column applies to computers with the Teramind agent, for the period w
 | Report exported from the CRM | A file downloaded through the browser | The CRM event log names the report and the format |
 | Sign-ins | Login sessions on the monitored computer | Identity provider logs: every sign-in from every device |
 | Anything on a personal phone or a computer without the agent | Nothing | The logs of the service that was used |
+
+## Windows, macOS and Linux coverage
+
+What each rule on this page can do per operating system, from Teramind's [features by operating system](https://knowledge.teramind.co/en/articles/15262363-what-features-are-supported-in-windows-mac-and-linux) page (updated 2026-12-10). "Yes" means every criterion the rule uses is listed as supported for that agent.
+
+| Rule or setting | Windows | macOS | Linux |
+|---|---|---|---|
+| [Rule 1](#rule-1-files-written-to-removable-media): File operation Write, Drive external | Yes | Yes | Yes (Drive: All or External only) |
+| [Rule 2](#rule-2-uploads-to-personal-cloud-storage): browser upload matched by `Upload URL` | Yes | No. Only uploads to Google Drive and OneDrive through the browser are tracked, and `Upload URL` is not a supported criterion | The criterion is listed for rules, but the Files monitoring setting for upload and download is not supported |
+| `Cloud provider` criterion (sync clients) | Yes | No | No in Activity rules, yes in Content Sharing rules |
+| [Rule 3](#rule-3-outgoing-email-with-attachments): email criteria | Yes | Gmail, Outlook Web and New Outlook desktop only (not Classic Outlook). `Attachment Extension` not supported | Gmail and Outlook Web only |
+| [Rule 4](#rule-4-large-print-jobs): Number of pages | Yes | Yes, but print servers (network printers) are not monitored | Yes |
+| [Rule 5](#rule-5-file-uploads-to-ai-chats): AI upload by `Upload URL` | Yes | No, same limit as rule 2 | See rule 2 |
+| AI Usage monitoring (prompts and replies) | ChatGPT Web and App, Gemini Web, Google AI Mode, Claude Web and Desktop, Copilot Web | ChatGPT Web, Gemini Web, Google AI Mode, Claude Web, Copilot Web; attachments for ChatGPT, Claude and Copilot Web | ChatGPT Web, Gemini Web, Google AI Mode, Claude Web, Copilot Web |
+| [Rule 6](#rule-6-git-commands-typed-in-a-console): `Launched from CLI` and `Command line arguments` | Yes | No: neither criterion is supported, and Console Commands are not monitored | No: `Command line arguments` is not supported. Interactive SSH sessions are recorded with keystrokes instead |
+| [Rule 7](#rule-7-files-copied-out-of-a-remote-desktop-session): `RDP File Transfer` | Yes | No | No |
+| Clipboard monitoring and Clipboard content rules | Yes | No | Yes |
+| Monitoring profile > Advanced > Restrictions (disable USB, Wi-Fi, Bluetooth) | Yes | No | No |
+| Monitoring profile > Advanced > RDP Options (disable printer, local drive, clipboard sharing) | Yes | No | No |
+| Actions Block, Warn, Notify, Lock out user | Yes | Yes | Yes |
+| Action Record video | Yes | Yes | No |
+| Actions Redirect and Command | Yes | No | Yes |
+
+For a Mac fleet this means: removable media, printing and email in browser or New Outlook are covered by rules; uploads to anything except Google Drive and OneDrive, git, RDP and the clipboard are not. Plan those routes on the service side (the logs table) or with your MDM.
 
 ## How to read the checklist
 
@@ -236,7 +261,9 @@ Files:
 Actions:
   Notify: <security reviewer>
   Warn: "You've saved a file to external media."
-  # For people under notice, Block is defensible here: nobody's handover needs a USB drive
+  # For people under notice, Block is defensible here: nobody's handover needs a USB drive.
+  # To disable USB storage outright instead of a rule: Monitoring profile > Advanced >
+  # Restrictions (Windows agent only).
 ```
 
 <figure>
@@ -342,7 +369,7 @@ Actions:
   <figcaption>The sample AI upload rule. Note github.com and figma.com in the list.</figcaption>
 </figure>
 
-The sample list includes `github.com`, `figma.com` and `canva.com`, so as shipped it also blocks uploads to those sites. For developers and designers, remove them or add Except values. For text pasted into AI chats rather than files, use a Content Sharing rule on Clipboard with a Webpage Url condition; content rules need Teramind DLP. On Mac, AI coverage is limited to Claude Web and Copilot Web according to the [features by operating system](https://knowledge.teramind.co/en/articles/15262363-what-features-are-supported-in-windows-mac-and-linux) page.
+The sample list includes `github.com`, `figma.com` and `canva.com`, so as shipped it also blocks uploads to those sites. For developers and designers, remove them or add Except values. For text pasted into AI chats rather than files, use a Content Sharing rule on Clipboard with a Webpage Url condition; content rules need Teramind DLP. On Mac, Content Sharing rules on AI Usage cover only Claude Web and Copilot Web, and this upload rule does not work because `Upload URL` is not supported there; see [coverage](#windows-macos-and-linux-coverage).
 
 ### Rule 6. git commands typed in a console
 
@@ -366,7 +393,7 @@ Actions:
   <figcaption>The Applications step matches the process name and its command line.</figcaption>
 </figure>
 
-Limits: the rule sees the command line, not who owns the remote, so `git push origin` to a company remote and to a personal one look the same unless the URL is on the command line. `git.exe` is the Windows process name; on Mac and Linux the process is `git`. git run inside an IDE without a console does not meet `Launched from CLI`. The code host's audit log stays the record of what was cloned (`git.clone`, `git.fetch`, `repo.download_zip`).
+Limits: the rule sees the command line, not who owns the remote, so `git push origin` to a company remote and to a personal one look the same unless the URL is on the command line. The rule works on Windows only: on macOS `Launched from CLI` and `Command line arguments` are not supported, and on Linux `Command line arguments` is not. git run inside an IDE without a console does not meet `Launched from CLI`. The code host's audit log stays the record of what was cloned (`git.clone`, `git.fetch`, `repo.download_zip`).
 
 ### Rule 7. Files copied out of a remote desktop session
 
@@ -387,7 +414,7 @@ Actions:
   <figcaption>The RDP rule: one extra criterion on the same Files step.</figcaption>
 </figure>
 
-Blocking the clipboard inside an RDP session has to be switched on by Teramind support, according to the [Rules Guide](https://kb.teramind.co/en/articles/8791032-rules-guide).
+Windows only. To stop the copy at the session level instead, the monitoring profile's Advanced settings have RDP Options that disable the printer, local drive and clipboard sharing (Windows agent only). Blocking the clipboard inside an RDP session through a rule has to be switched on by Teramind support, according to the [Rules Guide](https://kb.teramind.co/en/articles/8791032-rules-guide).
 
 ### Which action to choose
 
