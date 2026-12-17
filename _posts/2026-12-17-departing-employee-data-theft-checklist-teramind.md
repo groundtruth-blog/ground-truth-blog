@@ -458,7 +458,7 @@ Effect: web, Git and API requests with any account outside the enterprise get HT
 Audit log: business.proxy_security_header_unsatisfied   # no actor field; actor_ip if IP display is enabled
 ```
 
-What this does not cover: a laptop off the corporate network or VPN, a personal device, and enterprises that are not on Enterprise Managed Users. The same page lists them as limits.
+What this does not cover follows from how it works: the header is added only to traffic that passes through your proxy, so a laptop off the corporate network or VPN and a personal device are not restricted, and the feature exists only for Enterprise Managed Users.
 
 Two facts to state plainly, because people assume otherwise:
 
