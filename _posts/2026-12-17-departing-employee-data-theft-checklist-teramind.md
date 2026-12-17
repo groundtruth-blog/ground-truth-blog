@@ -201,8 +201,9 @@ General Settings:
   Rule violation severity: 0-100             # labels: No risk, Low, Moderate (50), High (75), Critical
   Time when rule is active: 12:00 AM - 11:59 PM by default, more periods allowed
 Employees:
-  Assign to: Everyone, or a selection           # the selection list was not opened for this page
-  Exclude from rule: employees
+  Inherit targets from Parent Policy: switch    # on: Assign to / Exclude come from the policy and are locked
+  Assign to: Everyone, or a selection
+  Exclude from rule: a selection
 Activity step (one per activity type):
   Condition N:                               # conditions are OR'ed; Move Up / Move Down
     <criterion>: one or more values          # values in one criterion are OR'ed
@@ -248,7 +249,9 @@ Actions:
   <figcaption>The Actions step. Warn and Block exclude each other.</figcaption>
 </figure>
 
-Limits: the documented example blocks or allows all drives; no allow-list by device serial number was found in the documentation. A network storage device plugged into the laptop (case 2) is not an external drive in this sense and was not tested.
+The Files step has more criteria under the condition's Add menu: `Upload File name`, `Upload URL`, `Program`, `Download File name`, `Download URL`, `Upload File size (bytes)`, `Download File size (bytes)`, `Upload via`, `RDP File Transfer`, `Source drive`, `Source network host`, `Network host`, `Source cloud provider`, `Cloud provider`, `Source file path`, `File path`. Which ones are enabled depends on the File operation: with `Write` selected only `Program` and `File path` can be added. Values offered for `File operation` include `Access`, `Write`, `Upload`, `Copy`, `Delete`, `Rename`, `Create folder`, `Rename folder`, `Delete folder`, `Access folder`.
+
+Limits: the documented example blocks or allows all drives; no allow-list by device serial number was found in the documentation. A network storage device plugged into the laptop (case 2) is not an external drive in this sense; the `Network host` criterion exists for writes to network locations, and we have not tested it against a NAS.
 
 ### Rule 2. Uploads to personal cloud storage
 
@@ -271,7 +274,7 @@ Actions:
   Record video: on
 ```
 
-The domain list is ours, not a template. Put your own corporate tenant in Except, or every upload to your own SharePoint or Google Drive fires. With Rule Type Content Sharing the same Files step gains a Content step (for example a classified data type such as SSN with a match count), and the agent has at most one second to scan a file for content.
+The domain list is ours, not a template. For desktop sync clients (Dropbox, Google Drive, OneDrive) the Files step also offers `Cloud provider` and `Source cloud provider` criteria; we have not tested which providers they recognise, iCloud included. Put your own corporate tenant in Except, or every upload to your own SharePoint or Google Drive fires. With Rule Type Content Sharing the same Files step gains a Content step (for example a classified data type such as SSN with a match count), and the agent has at most one second to scan a file for content.
 
 ### Rule 3. Outgoing email with attachments
 
