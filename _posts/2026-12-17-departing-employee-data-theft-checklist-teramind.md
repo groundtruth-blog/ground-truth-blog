@@ -517,6 +517,24 @@ The sample list includes `github.com`, `figma.com` and `canva.com`, so as shippe
 
 ### Rule 6. git commands typed in a console
 
+The rule to use for a notice period, built from the sample below with the push commands added (Windows only, not triggered end to end by us):
+
+```yaml
+Rule Name: git push or new remote (notice period)
+Rule Type: Activity
+Activities: [Applications]
+Applications:
+  Condition 1:
+    Application Name: contains git.exe
+    Command line arguments: contains git push | contains git remote add | contains git remote set-url
+    Launched from CLI: Yes
+Actions:
+  Notify: <security reviewer>
+  Record video: on
+```
+
+The sample it is built from, as it ships on the demo instance:
+
 ```yaml
 Rule Name: T1567.001 Exfiltration Over Web Service: Exfiltration to Code Repository  # sample, policy TA0010 Exfiltration
 Rule Type: Activity
