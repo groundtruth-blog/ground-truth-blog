@@ -101,7 +101,7 @@ This page is the checklist for that, day by day and owner by owner. The checklis
 
 **USB, personal cloud, AI chats on the laptop.** With Teramind: activity rules scoped to a notice-period group ([settings](#teramind-rule-settings-as-text)); on macOS, uploads are tracked only to Google Drive and OneDrive. With Microsoft Purview: Endpoint DLP activities `Copy to USB removable device`, `Upload to a restricted cloud service domain`, `Paste to supported browsers`, with USB device groups and the Generative AI websites group ([Purview](#if-you-run-microsoft-purview-instead)).
 
-**A push to a personal GitHub account.** It never appears in your own audit log. To prevent it you need Enterprise Managed Users plus "Enable enterprise access restrictions" (Enterprise > Settings > Authentication security) and a proxy that injects `sec-GitHub-allowed-enterprise: ENTERPRISE-ID` into `github.com/*`, `api.github.com/*` and `*.githubcopilot.com`; block SSH (port 22 and `ssh.github.com`) and `github.dev` outright. On the laptop, Teramind sees `git push` typed in a console on Windows only. Details: [the GitHub side](#source-code-the-github-side).
+**A push to a personal GitHub account.** It never appears in your own audit log. To prevent it you need Enterprise Managed Users plus "Enable enterprise access restrictions" (Enterprise > Settings > Authentication security) and a proxy that injects `sec-GitHub-allowed-enterprise: ENTERPRISE-ID` into `github.com/*`, `api.github.com/*` and `*.githubcopilot.com`; block SSH (port 22 and `ssh.github.com`) and `github.dev` outright. On the laptop, log process command lines and alert on `git push` and `git remote add` to remotes outside your organisation: Sysmon event 1 or Windows event 4688 with command-line auditing, auditd on Linux, your EDR on macOS. Teramind's sample git rule matches `git add`, `git commit -m` and `git pull`, not `git push`; add it yourself (Windows only). Details: [the GitHub side](#source-code-the-github-side).
 
 **Files out of an RDP session, mail to a personal address.** Teramind: a Files rule with `File operation: Copy` and `RDP File Transfer` (Windows only), and an Emails rule with `Has attachments`, `Mail Direction: outgoing`, `Mail To` personal domains. Purview: `Copy or move using RDP` (not on macOS). On the session host, turning off drive and clipboard redirection stops the copy whatever endpoint tool you run ([configure clipboard redirection](https://learn.microsoft.com/en-us/azure/virtual-desktop/redirection-configure-clipboard)). After the person leaves, check forwarding and inbox rules in the mail audit log.
 
@@ -482,6 +482,33 @@ Audit log: business.proxy_security_header_unsatisfied   # no actor field; actor_
 What this does not cover follows from how it works: the header is added only to traffic that passes through your proxy, so a laptop off the corporate network or VPN and a personal device are not restricted, and the feature exists only for Enterprise Managed Users.
 
 Managed user accounts themselves "can contribute only to private and internal repositories within their enterprise and their own private repositories" ([abilities and restrictions of managed user accounts](https://docs.github.com/en/enterprise-cloud@latest/admin/identity-and-access-management/understanding-iam-for-enterprises/abilities-and-restrictions-of-managed-user-accounts)), so the risk left is a second, personal account used from the same machine, which is what the proxy header stops. On a laptop that leaves the network, the only controls are the endpoint rule above (Windows) and a requirement that the device routes traffic through the proxy at all times.
+
+### Detecting a push on the laptop, with any tool
+
+The laptop is the only place a push to a personal account can be seen. What to log and alert on, whatever endpoint tool you run (MITRE's [DET0318, Detection Strategy for Exfiltration to Code Repository](https://attack.mitre.org/detectionstrategies/DET0318) describes the same approach per operating system):
+
+```yaml
+Windows:
+  Source: Sysmon Event ID 1 (process creation, CommandLine field)
+          or Security event 4688 with "Include command line in process creation events" enabled
+  Match:  Image ends with \git.exe AND CommandLine contains "push" or "remote add"
+Linux:
+  Source: auditd execve records for the git binary
+  Rule:   -a always,exit -F arch=b64 -S execve -F exe=/usr/bin/git -k git_exec
+macOS:
+  Source: your EDR's process events (Endpoint Security framework); the Teramind macOS agent does not
+          support the command-line criteria
+Alert when:
+  - the command line or the repository's configured remote points to github.com/<anything except your org>
+  - or a new remote is added (git remote add) during the notice period
+GitHub side, same person:
+  - public_key.create            # a new SSH key on the account
+  - git.clone, git.fetch, repo.download_zip spikes after notice
+```
+
+Neither the laptop rule nor the audit log tells you who owns the remote unless the URL is on the command line or in `.git/config`. Treat an alert as the start of the N2 review, not as proof.
+
+Repository settings close the routes that stay inside GitHub: turn off forking of private repositories, repository visibility changes and repository transfers for members ([best practices for preventing data leaks](https://docs.github.com/en/code-security/tutorials/secure-your-organization/best-practices-for-preventing-data-leaks-in-your-organization)), and add an IP allow list so the enterprise is reachable only from your network.
 
 Two facts to state plainly, because people assume otherwise:
 
