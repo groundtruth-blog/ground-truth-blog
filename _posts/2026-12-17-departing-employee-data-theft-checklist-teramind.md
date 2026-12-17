@@ -37,7 +37,8 @@ faq:
       Warn, Block, Notify and Redirect. Rules on files, email and printing, and the Record
       video action, need a higher plan. Rules that inspect content (Content Sharing rules,
       such as clipboard and classified-data rules) need Teramind DLP. OCR rules need Teramind
-      Enterprise.
+      Enterprise. Source: Teramind's plan comparison,
+      https://kb.teramind.co/en/articles/8790885-what-is-the-difference-between-teramind-starter-teramind-uam-teramind-dlp-and-teramind-enterprise
   - q: "How far back should the log review go when someone resigns?"
     a: >-
       At least 30 days before the notice, and 90 days if the logs reach that far. This is
@@ -49,7 +50,8 @@ faq:
     a: >-
       Partly. An Activity rule on Applications with Application Name contains git.exe,
       Command line arguments contains a git subcommand, and Launched from CLI, fires on git
-      commands typed in a console on Windows. The sample rule on our demo instance matches
+      commands typed in a console on Windows only (macOS and Linux agents do not support those
+      criteria). The sample rule on our demo instance matches
       git add, git commit -m and git pull, not git push, so add git push and git remote add
       yourself. The rule sees the command line, not the remote's owner, and git run from an
       IDE without a console is not covered by that condition. We have not tested this end to
@@ -167,7 +169,7 @@ These are standing preparations. Without them the steps after notice have nothin
   - **In Teramind.** Open Dashboards > Insider Threat Detection (Legacy: BI Reports), set the date range to the look-back period and filter by the employee. Its widgets are File Uploads, Outgoing Email Attachments, Outgoing IM Attachments, Printing, Outgoing Emails with Attachments, Outgoing Instant Messages with Attachments, High Volume Printing and Keystrokes with Sensitive Words. AI use is on the AI Usage Control dashboard. Compare the volume with the same person's earlier months. Two limits: on Teramind Cloud, screen recordings older than 32 days are archived and take about an hour to retrieve, and how long report data is kept depends on the deployment, so check it before relying on a 90-day look-back. [Dashboards](https://knowledge.teramind.co/en/articles/11868894-dashboards), [BI Reports](https://kb.teramind.co/en/articles/8807080-bi-reports)
 - [ ] **N3 · IT.** Export the logs that will expire before the review ends. Git activity in GitHub Enterprise Cloud is kept for 7 days, and Microsoft Entra sign-in logs for 7 or 30 days depending on the plan (case 7).
 - [ ] **N4 · IT.** Reduce the account to what the handover needs: remove administrator roles, bulk-export rights, and access to repositories and shares the person no longer works in. Do not cut everything, or the handover stops.
-  - **In Teramind.** Add the person the same day to the notice-period policy from W1. In the rule editor each rule has an Employees step with `Assign to` and `Exclude from rule`, and a rule can inherit both from its parent policy. Assign the policy to a department or list that holds only people under notice, so the stricter rules reach them and stop when they are taken off it.
+  - **In Teramind.** Add the person the same day to the notice-period policy from W1. In the rule editor each rule has an Employees step with `Assign to` and `Exclude from rule`, and a rule can inherit both from its parent policy. Assign the policy to a department or list that holds only people under notice, so the stricter rules reach them and stop when they are taken off it. A rule has no end date: `Time when rule is active` sets hours of the day, not a date range, so the notice period ends when someone removes the person from that list. Put that removal in the A5 ticket.
 - [ ] **N5 · IT.** Check the mailbox for forwarding rules and delegated access, the file store for links shared outside the organisation, and the account for third-party apps with access to mail or files.
 - [ ] **N6 · HR.** Remind the employee in writing of the confidentiality terms they signed. Ask where they keep work files, including personal devices and personal cloud storage, and agree how those copies are returned or deleted.
 - [ ] **N7 · Legal.** If the employee is joining a competitor or a dispute is likely, place a hold on the mailbox, the files and the device, so nothing is deleted on a schedule.
@@ -323,7 +325,18 @@ Actions:
   <figcaption>The Emails step. The same step, with a recipient criterion instead of the attachment name, covers mail to personal addresses.</figcaption>
 </figure>
 
-For mail to personal addresses, keep `Has attachments` and `Mail Direction: outgoing` and add a recipient criterion from the condition's Add menu with the personal mail domains (the Add menu was not opened for this page, so check the criterion's exact name in your console). Forwarding rules set inside the mailbox are not visible to the agent; they are in the mail audit log (N5). The Emails monitoring category must be on, and its Outgoing setting is separate (P2).
+For mail to personal addresses, keep `Has attachments` and `Mail Direction: outgoing` and add `Mail To` from the condition's Add menu:
+
+```yaml
+Emails:
+  Condition 1:
+    Has attachments: Yes
+    Mail Direction: outgoing
+    Mail To: contains gmail.com | contains outlook.com | contains hotmail.com
+             | contains yahoo.com | contains icloud.com | contains proton.me
+```
+
+The other criteria in the Emails Add menu are `Mail From`, `Mail CC`, `Mail Subject`, `Mail Body`, `Mail Client`, `Mail size` and `Any`. Forwarding rules set inside the mailbox are not visible to the agent; they are in the mail audit log (N5). The Emails monitoring category must be on, and its Outgoing setting is separate (P2).
 
 ### Rule 4. Large print jobs
 
@@ -338,7 +351,7 @@ Actions:
   Notify: <reviewer>
 ```
 
-60 pages is the demo sample's threshold. For a notice period, set it from the person's own printing before the notice.
+Other Printing criteria in the Add menu: `Printer name`, `Document name`, `Any`. 60 pages is the demo sample's threshold. For a notice period, set it from the person's own printing before the notice.
 
 ### Rule 5. File uploads to AI chats
 
@@ -381,7 +394,8 @@ Applications:
   Condition 1:
     Application Name: contains git.exe
     Command line arguments: contains git add | contains git commit -m | contains git pull
-    Launched from CLI: on
+    # the knowledge base calls this criterion "Application Args" or "Command Line Arguments"
+    Launched from CLI: Yes                    # shown as a tag with no value in the console
 Actions:
   Warn: "MITRE T1567.001"
 # Not in the sample, and not tested by us: add
@@ -404,7 +418,7 @@ Activities: [Files]
 Files:
   Condition 1:
     File operation: is one of Copy
-    RDP File Transfer: on
+    RDP File Transfer: Yes                    # shown as a tag with no value in the console
 Actions:
   Block: "Activity blocked."
 ```
