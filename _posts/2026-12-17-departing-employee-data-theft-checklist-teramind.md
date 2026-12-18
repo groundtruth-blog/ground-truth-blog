@@ -7,7 +7,7 @@ description: >-
   retention for Microsoft 365, Google Workspace, Entra ID, Okta, GitHub, Slack, Salesforce,
   AWS and Windows, and the exact Teramind NextGen monitoring profile and behavior rule
   settings for each exit route, read from a live console on 2026-12-17.
-author: "Teramind Team"
+author: "Dmitry Elisov, Teramind"
 pillar: Insider risk engineering
 image: /assets/img/offboarding-rule-removable-media-files.png
 tags: [insider-risk, offboarding, data-loss-prevention, teramind, audit-logs, departing-employee]
@@ -74,7 +74,7 @@ To stop a departing employee from taking data, start on the day notice is given.
 
 This page is the checklist for that, day by day and owner by owner. The checklist itself works with any tool. It adds two things a checklist usually leaves out: the exact audit log event names and retention periods for the systems where the evidence lives, and the exact Teramind settings for each step.
 
-**Checked against:** Teramind NextGen web console, version 26.49.1 (build 08a45ad0), on a Teramind demo instance, 2026-12-17. Monitoring profile and behavior rule settings were read from the console screen by screen. The rules were not triggered end to end from an agent for this page; agent behaviour and operating system coverage come from Teramind's knowledge base, linked at each step. Retention figures for other systems were read from each vendor's documentation on 2026-12-03. **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Maintained by** the Teramind team. **Disclosure:** Teramind sells one of the tools described here; Microsoft Purview and GitHub's own controls are covered on the same terms, with their limits.
+**Checked against:** Teramind NextGen web console, version 26.49.1 (build 08a45ad0), on a Teramind demo instance, 2026-12-17. Monitoring profile and behavior rule settings were read from the console screen by screen. The rules were not triggered end to end from an agent for this page; agent behaviour and operating system coverage come from Teramind's knowledge base, linked at each step. Retention figures for other systems were read from each vendor's documentation on 2026-12-03. **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Written by** Dmitry Elisov, who works on insider risk at Teramind, and maintained by the Teramind team. **Disclosure:** Teramind sells one of the tools described here; Microsoft Purview and GitHub's own controls are covered on the same terms, with their limits.
 
 - [Quick answers](#quick-answers)
 - [Every exit route at a glance](#every-exit-route-at-a-glance)
