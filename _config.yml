@@ -23,3 +23,7 @@ minima:
 # Shown under every article.
 cta:
   demo: "https://www.teramind.co/demo-request/"
+
+# Search Console ownership check, rendered by jekyll-seo-tag.
+webmaster_verifications:
+  google: C7QfjSsCI6vhh3gaHcsJIpcRaqRYVm5AIPOvIj8SSw0
