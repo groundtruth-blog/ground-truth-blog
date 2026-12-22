@@ -6,7 +6,7 @@ description: >-
   offboarding checklist for HR, IT, security and legal, the audit log event names and
   retention for Microsoft 365, Google Workspace, Entra ID, Okta, GitHub, Slack, Salesforce,
   AWS and Windows, and the exact Teramind NextGen monitoring profile and behavior rule
-  settings for each exit route, read from a live console on 2026-12-17.
+  settings for each exit route, read from a Teramind Trial Instance on 2026-12-17.
 author: "Dmitry Elisov, Teramind"
 pillar: Insider risk engineering
 image: /assets/img/offboarding-rule-removable-media-files.png
@@ -51,7 +51,7 @@ faq:
       Partly. An Activity rule on Applications with Application Name contains git.exe,
       Command line arguments contains a git subcommand, and Launched from CLI, fires on git
       commands typed in a console on Windows only (macOS and Linux agents do not support those
-      criteria). The sample rule on our demo instance matches
+      criteria). The sample rule on a Teramind Trial Instance matches
       git add, git commit -m and git pull, not git push, so add git push and git remote add
       yourself. The rule sees the command line, not the remote's owner, and git run from an
       IDE without a console is not covered by that condition. We have not tested this end to
@@ -74,7 +74,7 @@ To stop a departing employee from taking data, start on the day notice is given.
 
 This page is the checklist for that, day by day and owner by owner. The checklist itself works with any tool. It adds two things a checklist usually leaves out: the exact audit log event names and retention periods for the systems where the evidence lives, and the exact Teramind settings for each step.
 
-**Checked against:** Teramind NextGen web console, version 26.49.1 (build 08a45ad0), on a Teramind demo instance, 2026-12-17. Monitoring profile and behavior rule settings were read from the console screen by screen. The rules were not triggered end to end from an agent for this page; agent behaviour and operating system coverage come from Teramind's knowledge base, linked at each step. Retention figures for other systems were read from each vendor's documentation on 2026-12-03. **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Written by** Dmitry Elisov, who works on insider risk at Teramind, and maintained by the Teramind team. **Disclosure:** Teramind sells one of the tools described here; Microsoft Purview and GitHub's own controls are covered on the same terms, with their limits.
+**Checked against:** Teramind NextGen web console, on a Teramind Trial Instance, 2026-12-17. Monitoring profile and behavior rule settings were read from the console screen by screen. The rules were not triggered end to end from an agent for this page; agent behaviour and operating system coverage come from Teramind's knowledge base, linked at each step. Retention figures for other systems were read from each vendor's documentation on 2026-12-03. **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Written by** Dmitry Elisov, who works on insider risk at Teramind, and maintained by the Teramind team. **Disclosure:** Teramind sells one of the tools described here; Microsoft Purview and GitHub's own controls are covered on the same terms, with their limits.
 
 - [Quick answers](#quick-answers)
 - [Every exit route at a glance](#every-exit-route-at-a-glance)
@@ -145,7 +145,7 @@ These are standing preparations. Without them the steps after notice have nothin
 
 <figure>
   <img src="{{ '/assets/img/offboarding-monitoring-profile.png' | relative_url }}" alt="Teramind NextGen console, Configurations, Monitoring Profiles, High Risk Employees.">
-  <figcaption>A monitoring profile in the NextGen console. The demo instance ships one named High Risk Employees; the categories and their order are the same in every profile.</figcaption>
+  <figcaption>A monitoring profile in the NextGen console. A Teramind Trial Instance ships one named High Risk Employees; the categories and their order are the same in every profile.</figcaption>
 </figure>
 
 - [ ] **P3 · IT.** Keep one list of everything a person can sign in to, including services outside single sign-on, shared accounts, API keys and personal access tokens. An account nobody remembers is an account nobody disables (cases 9 and 10).
@@ -338,7 +338,7 @@ For a Mac fleet this means: removable media, printing and email in browser or Ne
 ### How a rule is built
 
 ```yaml
-# Teramind NextGen behavior rule, fields as shown in the rule editor (console 26.49.1)
+# Teramind NextGen behavior rule, fields as shown in the rule editor (2026-12-17)
 General Settings:
   Rule Name: text, required
   Rule Description: text
@@ -431,7 +431,7 @@ The domain list is ours, not a template. For desktop sync clients (Dropbox, Goog
 ### Rule 3. Outgoing email with attachments
 
 ```yaml
-Rule Name: Outgoing email contains a resume     # sample rule on the demo instance
+Rule Name: Outgoing email contains a resume     # sample rule on a Teramind Trial Instance
 Rule Type: Activity
 Activities: [Emails]
 Emails:
@@ -474,7 +474,7 @@ Actions:
   Notify: <reviewer>
 ```
 
-Other Printing criteria in the Add menu: `Printer name`, `Document name`, `Any`. 60 pages is the demo sample's threshold. For a notice period, set it from the person's own printing before the notice.
+Other Printing criteria in the Add menu: `Printer name`, `Document name`, `Any`. 60 pages is the sample rule's threshold. For a notice period, set it from the person's own printing before the notice.
 
 ### Rule 5. File uploads to AI chats
 
@@ -533,7 +533,7 @@ Actions:
   Record video: on
 ```
 
-The sample it is built from, as it ships on the demo instance:
+The sample it is built from, as it ships on a Teramind Trial Instance:
 
 ```yaml
 Rule Name: T1567.001 Exfiltration Over Web Service: Exfiltration to Code Repository  # sample, policy TA0010 Exfiltration
