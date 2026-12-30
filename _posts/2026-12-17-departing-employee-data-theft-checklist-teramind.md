@@ -32,13 +32,13 @@ faq:
       audit log.
   - q: "Which Teramind plan does an offboarding review need?"
     a: >-
-      Starter is not enough. Its rules cover schedules, webpages, applications, instant
-      messaging, browser plugins, the registry and Windows log events, and its actions are
-      Warn, Block, Notify and Redirect. Rules on files, email and printing, and the Record
-      video action, need a higher plan. Rules that inspect content (Content Sharing rules,
-      such as clipboard and classified-data rules) need Teramind DLP. OCR rules need Teramind
-      Enterprise. Source: Teramind's plan comparison,
-      https://kb.teramind.co/en/articles/8790885-what-is-the-difference-between-teramind-starter-teramind-uam-teramind-dlp-and-teramind-enterprise
+      Pro Data Loss Prevention, or Enterprise. On Teramind's pricing page, monitoring of
+      file transfers, email and printing, content rules for files, email, clipboard and
+      chat, and recording triggered by a rule start in Pro Data Loss Prevention. Basic has
+      behavior rules with the actions warn, notify, redirect and block, and session
+      recording, but not those channels. Light has no rules and no session recording. The
+      plans formerly called Starter and DLP are now Basic and Pro Data Loss Prevention.
+      Source: Teramind's pricing page, https://www.teramind.co/pricing/, read 2026-12-30.
   - q: "How far back should the log review go when someone resigns?"
     a: >-
       At least 30 days before the notice, and 90 days if the logs reach that far. This is
@@ -74,7 +74,7 @@ To stop a departing employee from taking data, start on the day notice is given.
 
 This page is the checklist for that, day by day and owner by owner. The checklist itself works with any tool. It adds two things a checklist usually leaves out: the exact audit log event names and retention periods for the systems where the evidence lives, and the exact Teramind settings for each step.
 
-**Checked against:** Teramind NextGen web console, on a Teramind Trial Instance, 2026-12-17. Monitoring profile and behavior rule settings were read from the console screen by screen. The rules were not triggered end to end from an agent for this page; agent behaviour and operating system coverage come from Teramind's knowledge base, linked at each step. Retention figures for other systems were read from each vendor's documentation on 2026-12-03. **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Written by** Dmitry Elisov, who works on insider risk at Teramind, and maintained by the Teramind team. **Disclosure:** Teramind sells one of the tools described here; Microsoft Purview and GitHub's own controls are covered on the same terms, with their limits.
+**Checked against:** Teramind NextGen web console, on a Teramind Trial Instance, 2026-12-17. Monitoring profile and behavior rule settings were read from the console screen by screen. The rules were not triggered end to end from an agent for this page; agent behaviour and operating system coverage come from Teramind's knowledge base, linked at each step. Teramind plan names and Teramind Cloud retention were read from Teramind's pricing page on 2026-12-30. Retention figures for other systems were read from each vendor's documentation on 2026-12-03. **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Written by** Dmitry Elisov, who works on insider risk at Teramind, and maintained by the Teramind team. **Disclosure:** Teramind sells one of the tools described here; Microsoft Purview and GitHub's own controls are covered on the same terms, with their limits.
 
 - [Quick answers](#quick-answers)
 - [Every exit route at a glance](#every-exit-route-at-a-glance)
@@ -157,7 +157,7 @@ These are standing preparations. Without them the steps after notice have nothin
 
 - [ ] **N1 · HR.** Record the date and time of the notice and the last working day. Tell IT and security the same day.
 - [ ] **N2 · Security.** Start the log review now. Look back at least 30 days before the notice, and 90 days if the logs reach that far. In public cases the copying came before the resignation: days before in one, six weeks before in another (cases 1 and 8).
-  - **In Teramind.** Open Dashboards > Insider Threat Detection (Legacy: BI Reports), set the date range to the look-back period and filter by the employee. Its widgets are File Uploads, Outgoing Email Attachments, Outgoing IM Attachments, Printing, Outgoing Emails with Attachments, Outgoing Instant Messages with Attachments, High Volume Printing and Keystrokes with Sensitive Words. AI use is on the AI Usage Control dashboard. Compare the volume with the same person's earlier months. Two limits: on Teramind Cloud, screen recordings older than 32 days are archived and take about an hour to retrieve, and how long report data is kept depends on the deployment, so check it before relying on a 90-day look-back. [Dashboards](https://knowledge.teramind.co/en/articles/11868894-dashboards), [BI Reports](https://kb.teramind.co/en/articles/8807080-bi-reports)
+  - **In Teramind.** Open Dashboards > Insider Threat Detection (Legacy: BI Reports), set the date range to the look-back period and filter by the employee. Its widgets are File Uploads, Outgoing Email Attachments, Outgoing IM Attachments, Printing, Outgoing Emails with Attachments, Outgoing Instant Messages with Attachments, High Volume Printing and Keystrokes with Sensitive Words. AI use is on the AI Usage Control dashboard. Compare the volume with the same person's earlier months. Two limits: on Teramind Cloud, screen recordings older than 32 days are archived and take about an hour to retrieve, and how far back the data goes depends on the plan. In Teramind Cloud, Light keeps activity data for 6 months and no video; from Basic, activity data is kept for 18 months and video for 6 months. On-premise, you set the retention yourself ([pricing page](https://www.teramind.co/pricing/), read 2026-12-30). [Dashboards](https://knowledge.teramind.co/en/articles/11868894-dashboards), [BI Reports](https://kb.teramind.co/en/articles/8807080-bi-reports)
 - [ ] **N3 · IT.** Export the logs that will expire before the review ends. Git activity in GitHub Enterprise Cloud is kept for 7 days, and Microsoft Entra sign-in logs for 7 or 30 days depending on the plan (case 7).
 - [ ] **N4 · IT.** Reduce the account to what the handover needs: remove administrator roles, bulk-export rights, and access to repositories and shares the person no longer works in. Do not cut everything, or the handover stops.
   - **In Teramind.** Add the person the same day to the notice-period policy from W1. In the rule editor each rule has an Employees step with `Assign to` and `Exclude from rule`, and a rule can inherit both from its parent policy. Assign the policy to a department or list that holds only people under notice, so the stricter rules reach them and stop when they are taken off it. A rule has no end date: `Time when rule is active` sets hours of the day, not a date range, so the notice period ends when someone removes the person from that list. Put that removal in the A5 ticket.
@@ -409,7 +409,7 @@ Limits: the documented example blocks or allows all drives; no allow-list by dev
 
 ```yaml
 Rule Name: Upload to personal cloud storage
-Rule Type: Activity          # Content Sharing if the rule should look inside the file (needs Teramind DLP)
+Rule Type: Activity          # Content Sharing if the rule should look inside the file (Pro Data Loss Prevention or Enterprise)
 Activities: [Files]
 Files:
   Condition 1:
@@ -513,7 +513,7 @@ The sample list includes `github.com`, `figma.com` and `canva.com`, so as shippe
                 | contains poe.com | contains you.com | contains meta.ai | contains notebooklm.google.com
                 | contains huggingface.co | contains chatpdf.com
     # removed from the shipped sample: github.com, figma.com, canva.com (normal work tools)
-``` For text pasted into AI chats rather than files, use a Content Sharing rule on Clipboard with a Webpage Url condition; content rules need Teramind DLP. On Mac, Content Sharing rules on AI Usage cover only Claude Web and Copilot Web, and this upload rule does not work because `Upload URL` is not supported there; see [coverage](#windows-macos-and-linux-coverage).
+``` For text pasted into AI chats rather than files, use a Content Sharing rule on Clipboard with a Webpage Url condition; content rules are in the Pro Data Loss Prevention and Enterprise plans. On Mac, Content Sharing rules on AI Usage cover only Claude Web and Copilot Web, and this upload rule does not work because `Upload URL` is not supported there; see [coverage](#windows-macos-and-linux-coverage).
 
 ### Rule 6. git commands typed in a console
 
@@ -584,7 +584,7 @@ Windows only. To stop the copy at the session level instead, the monitoring prof
 - Start every rule with Notify and Record video, not Block. A person working their notice still has a handover to do, and a rule that blocks too widely stops it.
 - Use Block for a route nobody in the role needs, such as removable media.
 - On the Advanced tab of the Actions step set a threshold, so that one file does not raise an alert and fifty in an hour do.
-- Notify sends email to up to 15 addresses. The Starter plan has only Warn, Block, Notify and Redirect, so Record video needs a higher plan. [Rule actions](https://knowledge.teramind.co/en/articles/11975039-defining-rule-actions), [plan comparison](https://kb.teramind.co/en/articles/8790885-what-is-the-difference-between-teramind-starter-teramind-uam-teramind-dlp-and-teramind-enterprise)
+- Notify sends email to up to 15 addresses. The Basic plan has the actions warn, notify, redirect and block; recording triggered by a rule is in Pro Data Loss Prevention and Enterprise. [Rule actions](https://knowledge.teramind.co/en/articles/11975039-defining-rule-actions), [pricing page](https://www.teramind.co/pricing/)
 
 Not covered by a rule on this page: bulk downloads from a file store, a CRM or a code host. A download through the browser on a monitored computer appears in the file upload and download data. Which report or repository it was is in that system's own log, below.
 
